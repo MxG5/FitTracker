@@ -299,7 +299,9 @@ input[type="date"].input { -webkit-appearance: none; appearance: none; display: 
 @keyframes ex-in { from { opacity: 0; transform: translateY(8px); } }
 .ex-head { display: flex; align-items: center; gap: 6px; }
 .ex-name { flex: 1; min-width: 0; text-align: left; font-weight: 700; font-size: 18px; min-height: 44px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ex-prev { color: var(--ink-2); font-size: 14.5px; padding-right: 8px; margin: -4px 0 8px; }
+.ex-prev { color: var(--ink-2); font-size: 14.5px; padding-right: 8px; margin: 0 0 8px; }
+.ex .load { display: flex; margin: 0 0 10px; }
+.ex .load button { flex: 1 1 auto; height: 36px; padding: 0 8px; font-size: 14px; }
 .sets { display: grid; gap: 6px; padding-right: 2px; }
 .set { display: grid; grid-template-columns: 22px minmax(0, 1fr) 14px minmax(0, 1fr) 40px; gap: 8px; align-items: center; }
 .set-n { font: 700 20px/1 var(--display); color: var(--ink-3); text-align: center; }
@@ -740,7 +742,20 @@ const kg1 = v => Number(v).toLocaleString('nl-NL', { minimumFractionDigits: 1, m
 const signed = v => (v > 0 ? '+' : v < 0 ? '−' : '') + kg1(Math.abs(v));
 const parseNum = s => parseFloat(String(s ?? '').replace(',', '.'));
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
-const setsText = sets => sets.map(s => (s.kg ? `${s.reps}×${num(s.kg)}` : `${s.reps}`)).join(' · ');
+/* Gewichtsoort per oefening: totaal, per arm, of lichaamsgewicht (kg is dan extra gewicht, bijv. een vest) */
+const LOADS = { total: 'Totaal', arm: 'Per arm', bw: 'Lichaamsgewicht' };
+const KG_FIELD = {
+  total: { ph: 'kg', label: 'kg' },
+  arm: { ph: 'kg/arm', label: 'kg per arm' },
+  bw: { ph: '+kg', label: 'extra kg bovenop lichaamsgewicht, optioneel' },
+};
+/* Oude sessies hebben geen load: zonder gewicht bij alle sets was het lichaamsgewicht */
+const loadOf = ex => (LOADS[ex.load] ? ex.load : ex.sets && ex.sets.length && ex.sets.every(s => !s.kg) ? 'bw' : 'total');
+function setsText(sets, load = 'total') {
+  if (load === 'bw') return sets.map(s => (s.kg ? `${s.reps}×+${num(s.kg)}` : `${s.reps}`)).join(' · ') + ', lichaamsgewicht';
+  const txt = sets.map(s => (s.kg ? `${s.reps}×${num(s.kg)}` : `${s.reps}`)).join(' · ');
+  return load === 'arm' ? txt + ', per arm' : txt;
+}
 
 function sortedSessions() {
   return getSessions().sort((a, b) => b.date.localeCompare(a.date) || (b.id || 0) - (a.id || 0));
@@ -749,10 +764,11 @@ function lastPerformance(name) {
   const key = name.toLowerCase();
   for (const s of sortedSessions()) {
     const ex = (s.exercises || []).find(e => (e.name || '').toLowerCase() === key);
-    if (ex && ex.sets && ex.sets.length) return { date: s.date, sets: ex.sets };
+    if (ex && ex.sets && ex.sets.length) return { date: s.date, sets: ex.sets, load: loadOf(ex) };
   }
   return null;
 }
+const defaultLoad = name => { const prev = lastPerformance(name); return prev ? prev.load : 'total'; };
 
 /* ---------- Historische data (eenmalig) ---------- */
 const SEED_KEY = 'gymlog_seeded_v2';
@@ -1147,7 +1163,9 @@ let draft = null;
 let persistTimer;
 function loadDraft() {
   const d = readJSON(K.draft, null);
-  return d && typeof d === 'object' && Array.isArray(d.exercises) && Array.isArray(d.hangs) ? d : null;
+  if (!(d && typeof d === 'object' && Array.isArray(d.exercises) && Array.isArray(d.hangs))) return null;
+  d.exercises.forEach(ex => { if (!LOADS[ex.load]) ex.load = 'total'; });
+  return d;
 }
 function newDraft() {
   const last = sortedSessions()[0];
@@ -1169,8 +1187,9 @@ function syncLogChrome() {
   $('#log-save-routine').hidden = !draft.exercises.length;
   $('#log-title').textContent = draft.date && draft.date !== today() ? `Sessie ${shortDate(draft.date)}` : 'Nieuwe sessie';
 }
-function blankSets(name, count) {
-  const prev = lastPerformance(name);
+function blankSets(name, count, load) {
+  let prev = lastPerformance(name);
+  if (prev && prev.load !== load) prev = null;
   return Array.from({ length: count }, (_, j) => {
     const p = prev && (prev.sets[j] || prev.sets[prev.sets.length - 1]);
     return { reps: '', kg: p && p.kg ? String(p.kg).replace('.', ',') : '' };
@@ -1206,12 +1225,14 @@ function renderExercises(newEx, newSet) {
         <button type="button" class="ex-name" data-act="rename" title="Andere oefening kiezen">${esc(ex.name)}</button>
         <button type="button" class="icon-btn sm" data-act="remove-ex" aria-label="Verwijder ${esc(ex.name)}">${ICON.trash}</button>
       </header>
-      ${prev ? `<p class="ex-prev num">Vorige keer, ${esc(relDay(prev.date))}: ${esc(setsText(prev.sets))}</p>` : ''}
+      <div class="seg load" role="radiogroup" aria-label="Gewicht bij ${esc(ex.name)}">${Object.entries(LOADS).map(([v, label]) =>
+        `<button type="button" role="radio" data-act="load" data-v="${v}" aria-checked="${ex.load === v}">${label}</button>`).join('')}</div>
+      ${prev ? `<p class="ex-prev num">Vorige keer, ${esc(relDay(prev.date))}: ${esc(setsText(prev.sets, prev.load))}</p>` : ''}
       <div class="sets">${ex.sets.map((s, j) => `<div class="set${i === newEx && j === newSet ? ' new' : ''}" data-j="${j}">
           <span class="set-n">${j + 1}</span>
           <input class="input" id="ex${i}-s${j}-reps" type="text" inputmode="numeric" pattern="[0-9]*" data-f="reps" value="${esc(s.reps)}" placeholder="reps" autocomplete="off" aria-label="${esc(ex.name)}, set ${j + 1}, reps">
           <span class="x" aria-hidden="true">×</span>
-          <input class="input" id="ex${i}-s${j}-kg" type="text" inputmode="decimal" data-f="kg" value="${esc(s.kg)}" placeholder="kg" autocomplete="off" aria-label="${esc(ex.name)}, set ${j + 1}, kg">
+          <input class="input" id="ex${i}-s${j}-kg" type="text" inputmode="decimal" data-f="kg" value="${esc(s.kg)}" placeholder="${KG_FIELD[ex.load].ph}" autocomplete="off" aria-label="${esc(ex.name)}, set ${j + 1}, ${KG_FIELD[ex.load].label}">
           <button type="button" class="icon-btn sm" data-act="remove-set" aria-label="Verwijder set ${j + 1}">${ICON.x}</button>
         </div>`).join('')}</div>
       <button type="button" class="add-row" data-act="add-set">+ Set</button>
@@ -1244,7 +1265,18 @@ $('#log-exercises').addEventListener('click', e => {
   const btn = e.target.closest('[data-act]');
   if (!btn) return;
   const i = +btn.closest('.ex').dataset.i, ex = draft.exercises[i];
-  if (btn.dataset.act === 'add-set') {
+  if (btn.dataset.act === 'load') {
+    const next = btn.dataset.v;
+    if (next === ex.load) return;
+    /* Van of naar lichaamsgewicht verandert de betekenis van kg, dus dan beginnen de kg-velden opnieuw */
+    if (next === 'bw' || ex.load === 'bw') {
+      const fresh = blankSets(ex.name, ex.sets.length, next);
+      ex.sets.forEach((s, j) => { s.kg = fresh[j].kg; });
+    }
+    ex.load = next;
+    persistDraft(); renderExercises();
+    const again = $(`#log-exercises .ex[data-i="${i}"] [data-act="load"][data-v="${next}"]`); if (again) again.focus();
+  } else if (btn.dataset.act === 'add-set') {
     const lastSet = ex.sets[ex.sets.length - 1];
     ex.sets.push({ reps: '', kg: lastSet ? lastSet.kg : '' });
     persistDraft(); renderExercises(i, ex.sets.length - 1);
@@ -1258,12 +1290,13 @@ $('#log-exercises').addEventListener('click', e => {
     persistDraft(); renderExercises();
     toast(`${removed.name} verwijderd`, { label: UNDO, run() { if (!draft) return; draft.exercises.splice(Math.min(i, draft.exercises.length), 0, removed); persistDraft(); renderExercises(); } });
   } else if (btn.dataset.act === 'rename') {
-    openPicker(draft.type, name => { ex.name = name; persistDraft(); renderExercises(); });
+    openPicker(draft.type, name => { ex.name = name; ex.load = defaultLoad(name); persistDraft(); renderExercises(); });
   }
 });
 $('#log-add-ex').addEventListener('click', () => {
   openPicker(draft.type, name => {
-    draft.exercises.push({ name, sets: blankSets(name, 1) });
+    const load = defaultLoad(name);
+    draft.exercises.push({ name, load, sets: blankSets(name, 1, load) });
     persistDraft();
     const i = draft.exercises.length - 1;
     renderExercises(i);
@@ -1293,7 +1326,10 @@ $('#log-routines').addEventListener('click', e => {
   if (!tpl) return;
   const before = JSON.stringify(draft), hadWork = draft.exercises.length > 0;
   draft.type = TYPES.includes(tpl.type) ? tpl.type : draft.type;
-  draft.exercises = (tpl.exercises || []).map(ex => ({ name: ex.name, sets: blankSets(ex.name, clamp(parseInt(ex.sets) || 3, 1, 10)) }));
+  draft.exercises = (tpl.exercises || []).map(ex => {
+    const load = LOADS[ex.load] ? ex.load : defaultLoad(ex.name);
+    return { name: ex.name, load, sets: blankSets(ex.name, clamp(parseInt(ex.sets) || 3, 1, 10), load) };
+  });
   persistDraft(); renderLog();
   toast(`${tpl.name} geladen`, hadWork ? { label: UNDO, run() { draft = JSON.parse(before); persistDraft(); renderLog(); } } : null);
 });
@@ -1304,13 +1340,14 @@ $('#log-clear').addEventListener('click', () => {
   toast('Concept gewist', { label: UNDO, run() { writeJSON(K.draft, JSON.parse(before)); renderHome(); } });
 });
 $('#log-save-routine').addEventListener('click', () => {
-  openRoutine({ id: null, name: '', type: draft.type, exercises: draft.exercises.map(ex => ({ name: ex.name, sets: clamp(ex.sets.length, 1, 10) })) });
+  openRoutine({ id: null, name: '', type: draft.type, exercises: draft.exercises.map(ex => ({ name: ex.name, load: ex.load, sets: clamp(ex.sets.length, 1, 10) })) });
 });
 $('#log-save').addEventListener('click', () => {
   clearTimeout(persistTimer);
   const deadHangs = draft.hangs.map(parseNum).filter(v => v > 0);
   const exercises = draft.exercises.map(ex => ({
     name: ex.name,
+    load: LOADS[ex.load] ? ex.load : 'total',
     sets: ex.sets.map(s => ({ reps: parseInt(s.reps), kg: parseNum(s.kg) })).filter(s => s.reps > 0).map(s => ({ reps: s.reps, kg: isNaN(s.kg) ? 0 : s.kg })),
   })).filter(ex => ex.sets.length);
   if (!draft.date) { toast('Kies een datum'); return; }
@@ -1389,7 +1426,7 @@ function renderHistory() {
         ${ICON.chev}
       </button>
       <div class="row-more"${open ? '' : ' inert'}><div class="row-more-in"><div class="row-detail">
-        ${ex.map(e => `<div class="ex-line"><span>${esc(e.name)}</span><span class="num">${esc(setsText(e.sets || []))}</span></div>`).join('')}
+        ${ex.map(e => `<div class="ex-line"><span>${esc(e.name)}</span><span class="num">${esc(setsText(e.sets || [], loadOf(e)))}</span></div>`).join('')}
         ${hangs.length ? `<div class="ex-line"><span>Dead hang</span><span class="num">${esc(hangs.join(' · '))}\u00a0s</span></div>` : ''}
         ${s.note ? `<p class="row-note">${esc(s.note)}</p>` : ''}
         <button type="button" class="text-btn muted" data-act="delete">Verwijder sessie</button>
@@ -1637,7 +1674,11 @@ function sessionToText(s) {
   let txt = `${s.date} — ${typeLabel(s.type)}`;
   if (s.note) txt += ` (${s.note})`;
   if (s.deadHangs && s.deadHangs.length) txt += `\nDead hangs: ${s.deadHangs.map((t, i) => `set ${i + 1}: ${t}s`).join(', ')}`;
-  (s.exercises || []).forEach(ex => { txt += `\n${ex.name}: ${ex.sets.map((set, i) => `${i + 1}: ${set.reps}x${set.kg}kg`).join(' | ')}`; });
+  (s.exercises || []).forEach(ex => {
+    const load = loadOf(ex);
+    const fmt = set => (load === 'bw' ? `${set.reps}x lichaamsgewicht${set.kg ? ` +${set.kg}kg` : ''}` : `${set.reps}x${set.kg}kg${load === 'arm' ? ' per arm' : ''}`);
+    txt += `\n${ex.name}: ${ex.sets.map((set, i) => `${i + 1}: ${fmt(set)}`).join(' | ')}`;
+  });
   return txt;
 }
 async function runCoach() {
