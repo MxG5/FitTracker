@@ -3,342 +3,359 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Gym Tracker</title>
-<meta name="theme-color" content="#ECEEF1">
+<title>FitTracker</title>
+<meta name="description" content="Log je trainingen, zie je week en je progressie.">
+<meta name="theme-color" content="#0B1437">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%232340F0'/%3E%3Cpath d='M16 9.5v13M9.5 16h13' stroke='%23fff' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700&family=Sofia+Sans+Extra+Condensed:wght@600;700;800&display=swap">
+<meta name="apple-mobile-web-app-title" content="FitTracker">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preload" href="fonts/barlow-condensed-900-italic.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-/* Layout: één kolom van 560px, zwevende tabbalk onderin. Alles wat je invult schuift als sheet omhoog.
-   Kleur: staalgrijze neutralen met één accent, het blauw van een 20 kg-schijf.
-   Type: smalle kapitalen voor titels en cijfers (als op gewichten gestanst), een rustige schreefloze voor de rest. */
+/* Vaart: nachtblauw, schuine vlakken en zware cursieve letters. Eén kolom van 560px, menu onderin.
+   De hoek is overal hetzelfde (--skew). Tekst in een schuin vlak wordt teruggezet met .sk > *. */
+@font-face { font-family: "Barlow Condensed"; font-weight: 900; font-style: italic; font-display: swap; src: url(fonts/barlow-condensed-900-italic.woff2) format("woff2"); }
+@font-face { font-family: "Barlow"; font-weight: 400; font-display: swap; src: url(fonts/barlow-400.woff2) format("woff2"); }
+@font-face { font-family: "Barlow"; font-weight: 500; font-display: swap; src: url(fonts/barlow-500.woff2) format("woff2"); }
+@font-face { font-family: "Barlow"; font-weight: 600; font-display: swap; src: url(fonts/barlow-600.woff2) format("woff2"); }
+@font-face { font-family: "Barlow"; font-weight: 700; font-display: swap; src: url(fonts/barlow-700.woff2) format("woff2"); }
 :root {
-  --bg: #ECEEF1;
-  --surface: #FFFFFF;
-  --sunk: #DDE1E7;
-  --ink: #0F1524;
-  --ink-2: #555C6C;
-  --ink-3: #8A90A0;
-  --line: rgba(15, 21, 36, .11);
-  --track: rgba(15, 21, 36, .15);
-  --accent: #2340F0;
-  --on-accent: #FFFFFF;
-  --accent-soft: rgba(35, 64, 240, .10);
-  --scrim: rgba(10, 13, 24, .45);
-  --shadow: 0 12px 32px rgba(15, 21, 36, .14);
-  --font: "Sofia Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --display: "Sofia Sans Extra Condensed", "Arial Narrow", "Sofia Sans", system-ui, sans-serif;
+  --bg: #0B1437; --block: #1B2857; --line: #2C3C78;
+  --ink: #F0F4FF; --ink-2: #C5CEEE; --ink-3: #A9B5DE;
+  --mint: #7FEBB4; --lila: #A99BFF; --zee: #4FB9D6; --ijs: #DCE4FF; --grijs: #8FA0D8;
+  --font: "Barlow", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --display: italic 900 1em/1 "Barlow Condensed", "Arial Narrow", system-ui, sans-serif;
+  --skew: -10deg;
   --ease: cubic-bezier(.2, .8, .2, 1);
-  --gutter-l: max(20px, env(safe-area-inset-left, 0px));
-  --gutter-r: max(20px, env(safe-area-inset-right, 0px));
-  --tw: min(78px, calc((100vw - 34px) / 4));
-  color-scheme: light;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #0B0E15; --surface: #161A24; --sunk: #222837;
-    --ink: #EEF0F5; --ink-2: #A3A9B8; --ink-3: #6A7183;
-    --line: rgba(238, 240, 245, .11); --track: rgba(238, 240, 245, .16);
-    --accent: #7088FF; --on-accent: #070B22; --accent-soft: rgba(112, 136, 255, .16);
-    --scrim: rgba(0, 0, 0, .6); --shadow: 0 12px 32px rgba(0, 0, 0, .5);
-    color-scheme: dark;
-  }
-}
-:root[data-theme="dark"] {
-  --bg: #0B0E15; --surface: #161A24; --sunk: #222837;
-  --ink: #EEF0F5; --ink-2: #A3A9B8; --ink-3: #6A7183;
-  --line: rgba(238, 240, 245, .11); --track: rgba(238, 240, 245, .16);
-  --accent: #7088FF; --on-accent: #070B22; --accent-soft: rgba(112, 136, 255, .16);
-  --scrim: rgba(0, 0, 0, .6); --shadow: 0 12px 32px rgba(0, 0, 0, .5);
+  --gutter-l: max(24px, env(safe-area-inset-left, 0px));
+  --gutter-r: max(24px, env(safe-area-inset-right, 0px));
+  --tabs-h: calc(68px + max(8px, env(safe-area-inset-bottom, 0px)));
   color-scheme: dark;
 }
-
 *, *::before, *::after { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; }
+html { -webkit-text-size-adjust: 100%; background: var(--bg); }
 html.locked { overflow: hidden; }
 body {
-  margin: 0; min-height: 100dvh;
-  background: var(--bg); color: var(--ink);
-  font: 400 17px/1.45 var(--font);
-  -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent;
+  margin: 0; min-height: 100dvh; background: var(--bg); color: var(--ink);
+  font: 400 17px/1.4 var(--font);
+  -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; overflow-x: hidden;
 }
 [hidden] { display: none !important; }
 h1, h2, h3, p, dl, dd, ol, ul { margin: 0; }
-button, input, select, textarea { font: inherit; color: inherit; }
+button, input, select { font: inherit; color: inherit; }
 button { background: none; border: 0; padding: 0; cursor: pointer; touch-action: manipulation; }
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
 .num { font-variant-numeric: tabular-nums; }
-.ic { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+.ic { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.25; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+.d { font: var(--display); }
 
-/* ---------- Pagina's ---------- */
+/* Schuine vlakken */
+.sk { transform: skewX(var(--skew)); }
+.sk > * { transform: skewX(calc(-1 * var(--skew))); }
+
+/* ===== Pagina's ===== */
 #app { max-width: 560px; margin: 0 auto; padding-left: var(--gutter-l); padding-right: var(--gutter-r); }
-.page { padding-block: calc(22px + env(safe-area-inset-top, 0px)) calc(124px + env(safe-area-inset-bottom, 0px)); }
-.page.enter { animation: page-in .3s var(--ease); }
-@keyframes page-in { from { opacity: 0; transform: translateY(10px); } }
-.page-head { display: grid; gap: 6px; margin-bottom: 8px; }
-.eyebrow { color: var(--ink-2); font-size: 15px; }
-.title { font: 800 48px/.92 var(--display); text-transform: uppercase; letter-spacing: .01em; text-wrap: balance; }
-.lead { color: var(--ink-2); max-width: 34ch; }
-.h2 { font: 700 27px/1 var(--display); text-transform: uppercase; letter-spacing: .02em; }
-.block { border-top: 1px solid var(--line); padding-top: 22px; margin-top: 30px; display: grid; gap: 16px; }
-.block-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 30px; }
-.cap { color: var(--ink-2); font-size: 14px; }
+.page { padding-block: calc(24px + env(safe-area-inset-top, 0px)) calc(var(--tabs-h) + 28px); }
+.page.enter { animation: page-in .28s var(--ease); }
+@keyframes page-in { from { opacity: 0; transform: translateX(14px); } }
+.page-head { display: grid; gap: 4px; margin-bottom: 8px; }
+.title { font: var(--display); font-size: 58px; line-height: .95; }
+.lead, .eyebrow, .sub, .cap { color: var(--ink-2); }
+.cap { font-size: 15px; }
+.h2 { font: var(--display); font-size: 36px; }
+.block { border-top: 2px solid var(--line); padding-top: 22px; margin-top: 30px; display: grid; gap: 16px; }
+.block > *, .block > * > * { min-width: 0; }
+.block-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; }
 .empty { color: var(--ink-2); padding: 8px 0; }
 
-/* ---------- Knoppen en velden ---------- */
-.icon-btn { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; color: var(--ink-2); transition: background .15s, color .15s; }
-.icon-btn:active { background: var(--sunk); color: var(--ink); }
-@media (hover: hover) { .icon-btn:hover { background: var(--sunk); color: var(--ink); } }
-.icon-btn.sm { width: 40px; height: 40px; }
-.icon-btn.sm .ic { width: 18px; height: 18px; }
-.btn { height: 54px; padding: 0 28px; border-radius: 999px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: transform .15s var(--ease), opacity .15s; }
+/* ===== Knoppen en velden ===== */
+.icon-btn { width: 48px; height: 48px; display: grid; place-items: center; color: var(--ink); flex-shrink: 0; }
+.icon-btn:active { color: var(--mint); }
+.icon-btn.sm { width: 44px; height: 44px; color: var(--ink-3); }
+.icon-btn.sm .ic { width: 20px; height: 20px; }
+.btn {
+  position: relative; height: 66px; padding: 0 28px; display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  font: var(--display); font-size: 32px; white-space: nowrap; z-index: 0; transition: transform .15s var(--ease), opacity .15s;
+}
+.btn::before { content: ""; position: absolute; inset: 0 6px; background: var(--mint); transform: skewX(var(--skew)); z-index: -1; }
+.btn { color: var(--bg); }
 .btn:active { transform: scale(.975); }
 .btn[disabled] { opacity: .5; pointer-events: none; }
-.btn-primary { background: var(--accent); color: var(--on-accent); }
-.btn-quiet { background: var(--sunk); color: var(--ink); }
-.btn.block { width: 100%; }
-.btn.small { height: 46px; padding: 0 20px; font-size: 16px; }
-.text-btn { min-height: 44px; padding: 0 2px; font-weight: 600; color: var(--accent); }
+.btn.quiet { color: var(--ink); }
+.btn.quiet::before { background: var(--block); }
+.btn.light::before { background: var(--ink); }
+.btn.block { display: flex; width: 100%; margin: 0; border: 0; }
+.btn.s { height: 54px; font-size: 26px; }
+.text-btn { min-height: 44px; padding: 0 2px; font-weight: 600; color: var(--mint); text-align: left; }
 .text-btn.muted { color: var(--ink-2); }
-.add-btn { width: 100%; height: 54px; border-radius: 18px; border: 1.5px dashed var(--track); font-weight: 600; color: var(--ink-2); transition: border-color .15s, color .15s; }
-.add-btn:active { color: var(--ink); border-color: var(--ink-3); }
-@media (hover: hover) { .add-btn:hover { color: var(--ink); border-color: var(--ink-3); } }
+.add-btn { position: relative; width: 100%; height: 54px; font-weight: 600; color: var(--ink); z-index: 0; }
+.add-btn::before { content: ""; position: absolute; inset: 0 5px; border: 2px dashed var(--line); transform: skewX(var(--skew)); z-index: -1; }
 
 .field { display: grid; gap: 8px; min-width: 0; }
-.label, .field > label { font-size: 15px; font-weight: 600; color: var(--ink-2); }
-.input { width: 100%; height: 50px; border: 0; border-radius: 14px; background: var(--surface); padding: 0 14px; min-width: 0; }
-.input::placeholder { color: var(--ink-3); }
-.input:focus-visible { outline-offset: 0; }
-input[type="date"].input { -webkit-appearance: none; appearance: none; display: block; }
-.hint { font-size: 14.5px; color: var(--ink-2); }
-.hint a { color: var(--accent); }
+.label, .field > label { font-size: 16px; font-weight: 600; color: var(--ink-2); }
+.input { width: 100%; height: 52px; border: 0; border-bottom: 3px solid var(--line); border-radius: 0; background: var(--block); padding: 0 14px; min-width: 0; }
+.input::placeholder { color: var(--ink-3); opacity: 1; }
+.input:focus { outline: 0; border-bottom-color: var(--mint); }
+input[type="date"].input { -webkit-appearance: none; appearance: none; display: block; line-height: 49px; }
+select.input { -webkit-appearance: none; appearance: none; }
+.hint { font-size: 15px; color: var(--ink-2); }
+.hint a { color: var(--mint); }
 
-.chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin-left: calc(-1 * var(--gutter-l)); margin-right: calc(-1 * var(--gutter-r)); padding: 2px var(--gutter-r) 2px var(--gutter-l); }
-.chips::-webkit-scrollbar { display: none; }
-.chips.wrap { flex-wrap: wrap; overflow: visible; margin: 0; padding: 0; }
-.chip { height: 40px; padding: 0 16px; border-radius: 999px; background: var(--surface); color: var(--ink-2); font-weight: 600; font-size: 15.5px; white-space: nowrap; flex-shrink: 0; transition: background .18s, color .18s; }
-.chip[aria-checked="true"] { background: var(--ink); color: var(--bg); }
-.page .chip { background: var(--sunk); }
-.page .chip[aria-checked="true"] { background: var(--ink); }
+.chips { display: flex; flex-wrap: wrap; gap: 8px 4px; padding: 0 4px; }
+.chip { position: relative; height: 46px; padding: 0 18px; z-index: 0; font-weight: 600; font-size: 16px; color: var(--ink-2); white-space: nowrap; }
+.chip::before { content: ""; position: absolute; inset: 0; background: var(--block); transform: skewX(var(--skew)); z-index: -1; }
+.chip[aria-checked="true"] { color: var(--bg); font-weight: 700; }
+.chip[aria-checked="true"]::before { background: var(--mint); }
+.chip.big { font: var(--display); font-size: 25px; height: 54px; color: var(--ink); }
+.chip.big[aria-checked="true"] { color: var(--bg); }
 
-.seg { display: inline-grid; grid-auto-flow: column; grid-auto-columns: 1fr; background: var(--sunk); border-radius: 13px; padding: 3px; }
-.seg button { height: 40px; padding: 0 16px; border-radius: 10px; font-weight: 600; font-size: 15.5px; color: var(--ink-2); white-space: nowrap; transition: background .18s, color .18s; }
-.seg button[aria-checked="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgba(0, 0, 0, .12); }
+.seg { display: flex; gap: 4px; padding: 0 4px; }
+.seg button { position: relative; z-index: 0; flex: 1 1 auto; min-height: 46px; padding: 0 12px; font-weight: 600; font-size: 15.5px; color: var(--ink-2); white-space: nowrap; }
+.seg button::before { content: ""; position: absolute; inset: 0; background: var(--block); transform: skewX(var(--skew)); z-index: -1; }
+.seg button[aria-checked="true"] { color: var(--bg); font-weight: 700; }
+.seg button[aria-checked="true"]::before { background: var(--ink); }
 
-/* ---------- Beginscherm ---------- */
-.page-home { display: flex; flex-direction: column; }
-.home-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
-.home-top .icon-btn { margin: -6px -10px 0 0; }
-.home-center { min-height: calc(100dvh - 262px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 24px 0 8px; text-align: center; }
-.dial { position: relative; width: min(304px, 84vw); max-width: 100%; aspect-ratio: 1; display: grid; place-items: center; margin-bottom: 14px; }
-.dial svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.ring-seg { fill: none; stroke: var(--track); stroke-width: 6; stroke-linecap: round; }
-.ring-seg.on { stroke: var(--accent); }
-.ring-seg.pop { stroke-dasharray: 1; animation: seg-fill .9s .45s var(--ease) both; }
-@keyframes seg-fill { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
-.ring-letter { font: 600 13px var(--font); fill: var(--ink-3); text-anchor: middle; dominant-baseline: central; }
-.ring-letter.today { fill: var(--ink); font-weight: 700; }
-.log-btn {
-  position: relative; width: 62%; aspect-ratio: 1; border-radius: 50%;
-  background: var(--accent); color: var(--on-accent);
-  display: grid; place-content: center; text-align: center;
-  box-shadow: 0 20px 34px -20px color-mix(in srgb, var(--accent) 80%, transparent);
-  transition: transform .22s var(--ease), box-shadow .22s var(--ease);
-}
-.log-btn:active { transform: scale(.95); box-shadow: 0 8px 16px -12px color-mix(in srgb, var(--accent) 80%, transparent); }
-@media (hover: hover) { .log-btn:hover:not(:active) { transform: scale(1.03); } }
-.log-btn:focus-visible { outline-offset: 5px; }
-.log-btn b { display: block; font: 800 clamp(40px, 13vw, 54px)/.86 var(--display); text-transform: uppercase; letter-spacing: .015em; }
-.home-stat { font-weight: 600; font-size: 18px; }
-.home-last { color: var(--ink-2); }
+/* ===== Vandaag ===== */
+.home-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; min-height: 76px; }
+.home-top h1 { font: var(--display); font-size: clamp(28px, 8.7vw, 40px); line-height: .95; white-space: pre-line; padding-top: 4px; }
+.home-top .icon-btn { margin: -6px -12px 0 0; }
+.bars { --bars-h: clamp(190px, calc(100dvh - 401px - var(--tabs-h) - env(safe-area-inset-top, 0px)), 344px); display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; margin: 10px -4px 0; }
+.move-in:not([hidden]) + .bars { --bars-h: 170px; }
+.bar { height: calc(var(--bars-h) + 34px); display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 10px; }
+.bar-fill { width: 100%; height: 40px; background: var(--block); color: var(--bg); display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding-bottom: 14px; transform: skewX(var(--skew)); transform-origin: 50% 100%; overflow: hidden; }
+.bar.on .bar-fill { height: calc(var(--bars-h) * var(--h)); background: var(--c); }
+.bar.pop .bar-fill { animation: bar-up .8s .35s var(--ease) both; }
+@keyframes bar-up { from { height: 40px; } }
+.bar-fill b { writing-mode: vertical-rl; transform: rotate(180deg); font: var(--display); font-size: 28px; white-space: nowrap; }
+.bar-fill .ic { margin: 12px 0 auto; width: 28px; height: 28px; stroke-width: 4; }
+.bar > span { font-size: 15px; font-weight: 500; color: var(--ink-3); line-height: 1.5; }
+.bar.today > span { font-weight: 700; color: var(--ink); }
+.next { margin-top: 18px; display: grid; gap: 7px; }
+.next h2 { font: var(--display); font-size: 60px; line-height: .95; overflow-wrap: anywhere; }
+.next h2.long { font-size: 44px; }
+.next .btn { margin: 9px -4px 0; width: calc(100% + 8px); }
+.goal-row { width: 100%; margin-top: 10px; min-height: 48px; display: flex; align-items: center; gap: 16px; font: var(--display); font-size: 28px; white-space: nowrap; }
+.goal-row i { flex: 1; height: 16px; background: var(--block); transform: skewX(var(--skew)); overflow: hidden; }
+.goal-row i u { display: block; height: 100%; background: var(--zee); }
+.goal-row em { font: var(--display); color: var(--ink-3); }
+.goal-row small { font: 600 16px/1 var(--font); color: var(--mint); margin-left: auto; }
+.move-in { position: relative; background: var(--block); padding: 16px 52px 10px 18px; margin: 4px 0 18px; display: grid; gap: 4px; }
+.move-in strong { font: var(--display); font-size: 25px; }
+.move-in p { color: var(--ink-2); font-size: 16px; }
+.move-in .icon-btn { position: absolute; top: 2px; right: 2px; }
 
-/* ---------- Jaarkalender ---------- */
-.cal { display: grid; gap: 16px; }
-.page-home .cal { border-top: 1px solid var(--line); padding-top: 20px; margin-top: 8px; }
+/* ===== Jaarkalender ===== */
+.cal { display: grid; gap: 14px; }
+.page-home .cal { border-top: 2px solid var(--line); padding-top: 22px; margin-top: 22px; }
 #history-cal { margin: 22px 0 6px; }
 .cal-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .cal-year { display: flex; align-items: center; gap: 2px; }
-.cal-year b, .cal-total { font: 800 42px/.92 var(--display); letter-spacing: .01em; }
+.cal-year b, .cal-total { font: var(--display); font-size: 44px; }
 .cal-year b { margin-right: 6px; }
-.cal-total { color: var(--accent); }
+.cal-total { color: var(--mint); }
 .cal-year .icon-btn[disabled] { opacity: .3; pointer-events: none; }
-.cal-sub { color: var(--ink-2); font-size: 15px; margin-top: -8px; }
-.cal-months { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px clamp(14px, 5vw, 28px); }
-.cal-month-head { width: 100%; display: flex; justify-content: space-between; align-items: baseline; padding: 4px 0 8px; font: 700 18px/1 var(--display); text-transform: uppercase; letter-spacing: .07em; }
-.cal-month-head span { font: 500 13.5px/1 var(--font); letter-spacing: 0; color: var(--ink-3); }
-.cal-month.now .cal-month-head b { color: var(--accent); }
+.cal-months { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px clamp(16px, 5vw, 28px); }
+.cal-month-head { width: 100%; min-height: 44px; display: flex; justify-content: space-between; align-items: center; font: var(--display); font-size: 23px; }
+.cal-month-head span { font: 500 15px/1 var(--font); color: var(--ink-3); }
+.cal-month.now .cal-month-head b { color: var(--mint); }
+.cal-month-head b { font: inherit; }
 .cal-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; }
-.cal-days i { aspect-ratio: 1; border-radius: 28%; background: var(--track); }
-.cal-days i.future { opacity: .45; }
-.cal-days i.on { background: var(--accent); opacity: 1; }
-.cal-days i.today { box-shadow: 0 0 0 1.5px var(--bg), 0 0 0 3px var(--ink); }
-.month { scroll-margin-top: calc(16px + env(safe-area-inset-top, 0px)); }
+.cal-days i { aspect-ratio: 1; background: var(--block); transform: skewX(var(--skew)); }
+.cal-days i.future { opacity: .5; }
+.cal-days i.on { background: var(--c); opacity: 1; }
+.cal-days i.today { outline: 2px solid var(--ink); outline-offset: 1px; }
+.cal-key { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 15px; color: var(--ink-2); }
+.cal-key span { display: inline-flex; align-items: center; gap: 7px; }
+.cal-key i { width: 12px; height: 12px; background: var(--c); transform: skewX(var(--skew)); }
 
-/* ---------- Tabbalk ---------- */
-.tabs {
-  position: fixed; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%);
-  display: flex; padding: 5px; border-radius: 999px; z-index: 20;
-  background: var(--surface); box-shadow: var(--shadow), 0 0 0 1px var(--line);
-}
-.tab { position: relative; z-index: 1; width: var(--tw); height: 52px; border-radius: 999px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; font-size: 12px; font-weight: 600; color: var(--ink-2); transition: color .2s; }
-.tab[aria-current="page"] { color: var(--ink); }
-.tab-ind { position: absolute; top: 5px; left: 5px; width: var(--tw); height: 52px; border-radius: 999px; background: var(--sunk); transform: translateX(calc(var(--tw) * var(--i, 0))); transition: transform .4s var(--ease); }
+/* ===== Menu ===== */
+.tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: var(--bg); height: var(--tabs-h); padding: 8px max(16px, calc(50vw - 264px)) 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+.tab { position: relative; z-index: 0; height: 56px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 14px; font-weight: 500; color: var(--ink-3); }
+.tab::before { content: ""; position: absolute; inset: 0 5px; background: var(--line); transform: skewX(var(--skew)) scaleY(0); transform-origin: 50% 100%; transition: transform .26s var(--ease); z-index: -1; }
+.tab[aria-current="page"] { color: var(--ink); font-weight: 700; }
+.tab[aria-current="page"]::before { transform: skewX(var(--skew)); }
 
-/* ---------- Logboek ---------- */
-.month { font: 700 22px/1 var(--display); text-transform: uppercase; letter-spacing: .04em; color: var(--ink-2); margin: 28px 0 2px; }
+/* ===== Logboek ===== */
+.month { font: var(--display); font-size: 30px; margin: 30px 0 6px; scroll-margin-top: calc(16px + env(safe-area-inset-top, 0px)); }
+.month::first-letter { text-transform: uppercase; }
 .rows { list-style: none; padding: 0; }
-.row { border-bottom: 1px solid var(--line); }
-.row-main { width: 100%; display: grid; grid-template-columns: 44px minmax(0, 1fr) 22px; gap: 12px; align-items: center; text-align: left; padding: 12px 0; min-height: 66px; }
-.row-date b { display: block; font: 800 32px/.9 var(--display); }
-.row-date i { font-style: normal; font-size: 13.5px; color: var(--ink-2); }
-.row-text strong { display: block; font-weight: 600; }
-.row-text small { display: block; color: var(--ink-2); font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.row { border-top: 2px solid var(--line); }
+.row-main { width: 100%; display: grid; grid-template-columns: 58px minmax(0, 1fr) 24px; gap: 14px; align-items: center; text-align: left; padding: 10px 0; min-height: 78px; }
+.row-date { height: 58px; margin: 0 5px; background: var(--c); color: var(--bg); display: grid; place-content: center; text-align: center; transform: skewX(var(--skew)); }
+.row-date b { display: block; font: var(--display); font-size: 30px; line-height: .9; }
+.row-date i { font: 700 14px/1.15 var(--font); }
+.row-text strong { display: block; font: var(--display); font-size: 26px; }
+.row-text small { display: block; color: var(--ink-2); font-size: 15px; margin-top: 2px; }
 .chev { color: var(--ink-3); transition: transform .3s var(--ease); }
 .row.open .chev { transform: rotate(180deg); }
-.row-more { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .34s var(--ease); }
+.row-more { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .32s var(--ease); }
 .row.open .row-more { grid-template-rows: 1fr; }
 .row-more-in { overflow: hidden; min-height: 0; }
-.row-detail { padding: 2px 0 10px 56px; }
-.ex-line { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 5px 0; font-size: 15.5px; }
-.ex-line span:first-child { flex: 1 1 45%; min-width: 0; }
+.row-detail { padding: 2px 0 10px 72px; }
+.ex-line { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 5px 0; font-size: 16px; }
+.ex-line span:first-child { flex: 1 1 45%; min-width: 0; font-weight: 600; }
 .ex-line span:last-child { color: var(--ink-2); text-align: right; }
-.row-note { color: var(--ink-2); font-size: 15px; padding-top: 6px; }
+.row-note { color: var(--ink-2); padding-top: 6px; }
 
-/* ---------- Voortgang ---------- */
-.figs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
-.figs dd { font: 800 46px/1 var(--display); }
-.figs dt { color: var(--ink-2); font-size: 14.5px; }
-.weeks { display: grid; grid-template-columns: repeat(12, 1fr); gap: 6px; align-items: end; height: 120px; }
+/* ===== Voortgang ===== */
+.figs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.figs div { display: flex; flex-direction: column; }
+.figs dd { font: var(--display); font-size: 62px; line-height: .95; }
+.figs dt { color: var(--ink-2); font-size: 15px; line-height: 1.25; }
+.weeks { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 5px; align-items: end; height: 148px; }
 .week { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 4px; min-width: 0; }
-.week-val { font-size: 12.5px; font-weight: 600; color: var(--ink-2); }
-.week-bar { width: 100%; max-width: 24px; border-radius: 4px 4px 0 0; background: var(--ink-3); min-height: 2px; }
-.week.now .week-bar { background: var(--accent); }
+.week-val { font: var(--display); font-size: 18px; color: var(--ink-2); }
+.week-bar { width: 100%; max-width: 30px; background: var(--lila); min-height: 4px; transform: skewX(var(--skew)); transform-origin: 50% 100%; }
+.week.now .week-bar { background: var(--mint); }
 .week.now .week-val { color: var(--ink); }
-.week.zero .week-bar { background: var(--track); border-radius: 1px; }
-.week-lbl { font-size: 11.5px; color: var(--ink-3); height: 16px; white-space: nowrap; }
-.hero { display: flex; align-items: baseline; gap: 8px; color: var(--ink-2); font-weight: 600; }
-.hero b { font: 800 68px/.9 var(--display); color: var(--ink); }
-.sub { color: var(--ink-2); }
-.goalbar { height: 6px; border-radius: 3px; background: var(--track); overflow: hidden; }
-.goalbar i { display: block; height: 100%; border-radius: 3px; background: var(--accent); transition: width .5s var(--ease); }
+.week.zero .week-bar { background: var(--block); }
+.week-lbl { font-size: 13px; color: var(--ink-3); height: 18px; white-space: nowrap; }
+.hero { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 10px; color: var(--ink-2); font-weight: 600; }
+.hero b { font: var(--display); font-size: 92px; line-height: .9; color: var(--ink); }
+.hero + .sub { margin-top: 8px; }
+.goalbar { height: 16px; background: var(--block); overflow: hidden; transform: skewX(var(--skew)); }
+.goalbar i { display: block; height: 100%; background: var(--zee); transition: width .5s var(--ease); }
 .chart { position: relative; touch-action: pan-y; }
 .chart svg { display: block; width: 100%; height: auto; overflow: visible; }
-.chart text { font: 500 11.5px var(--font); fill: var(--ink-2); }
+.chart text { font: 500 13px var(--font); fill: var(--ink-2); }
 .chart .grid { stroke: var(--line); stroke-width: 1; }
-.chart .ln { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
-.chart .ln2 { fill: none; stroke: var(--ink-3); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
-.chart .trend { fill: none; stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 2 5; stroke-linecap: round; opacity: .7; }
-.chart .goal { stroke: var(--ink-2); stroke-width: 1.5; stroke-dasharray: 6 5; }
-.chart .goal-lbl { fill: var(--ink); paint-order: stroke; stroke: var(--bg); stroke-width: 5px; stroke-linejoin: round; }
-.chart .dot { fill: var(--accent); stroke: var(--bg); stroke-width: 2; }
+.chart .ln { fill: none; stroke: var(--c, var(--mint)); stroke-width: 3.5; stroke-linejoin: round; stroke-linecap: round; }
+.chart .ln2 { fill: none; stroke: var(--grijs); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.chart .trend { fill: none; stroke: var(--ink-3); stroke-width: 2; stroke-dasharray: 2 6; stroke-linecap: round; }
+.chart .goal { stroke: var(--mint); stroke-width: 2; stroke-dasharray: 8 6; }
+.chart .goal-lbl { fill: var(--mint); font-weight: 700; paint-order: stroke; stroke: var(--bg); stroke-width: 5px; stroke-linejoin: round; }
+.chart .dot { fill: var(--c, var(--mint)); stroke: var(--bg); stroke-width: 2; }
 .chart .cross { stroke: var(--ink-3); stroke-width: 1; }
 .chart .hit { fill: transparent; }
-.chart-tip { position: absolute; top: -6px; transform: translateX(-50%); background: var(--ink); color: var(--bg); font-size: 13.5px; font-weight: 600; padding: 4px 10px; border-radius: 8px; white-space: nowrap; pointer-events: none; }
-.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 14px; color: var(--ink-2); }
+#weight-chart { --c: var(--zee); }
+.chart-tip { position: absolute; top: -8px; transform: translateX(-50%); background: var(--ink); color: var(--bg); font-size: 14px; font-weight: 700; padding: 4px 10px; white-space: nowrap; pointer-events: none; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 15px; color: var(--ink-2); }
 .legend span { display: inline-flex; align-items: center; gap: 7px; }
-.legend i { width: 18px; height: 0; border-top: 2px solid var(--accent); }
-.legend i.k2 { border-top-color: var(--ink-3); }
-.legend i.kt { border-top: 2px dotted var(--accent); }
-.legend i.kg { border-top: 2px dashed var(--ink-2); }
+.legend i { width: 20px; height: 0; border-top: 3px solid var(--c, var(--mint)); }
+.legend i.k2 { border-top-color: var(--grijs); }
+.legend i.kt { border-top: 3px dotted var(--ink-3); }
+.legend i.kg { border-top: 3px dashed var(--mint); }
 .mini-rows { list-style: none; padding: 0; }
-.mini-rows li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto 40px; gap: 12px; align-items: center; min-height: 48px; border-top: 1px solid var(--line); }
+.mini-rows li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto 44px; gap: 12px; align-items: center; min-height: 50px; border-top: 2px solid var(--line); }
 .mini-rows .delta { color: var(--ink-2); font-size: 15px; }
+.mini-rows strong { font: var(--display); font-size: 23px; }
 .toggle { display: inline-flex; align-items: center; gap: 6px; }
 .toggle .chev { color: currentColor; width: 18px; height: 18px; }
 .toggle[aria-expanded="true"] .chev { transform: rotate(180deg); }
 .inline-actions { display: flex; flex-wrap: wrap; gap: 4px 22px; }
 
-/* ---------- Coach ---------- */
-.coach-form { display: grid; gap: 16px; justify-items: start; margin-top: 20px; }
-.coach-form .chips { justify-self: stretch; }
-.notice { background: var(--surface); border-radius: 18px; padding: 16px 18px; display: grid; gap: 4px; justify-items: start; }
-.notice strong { font-weight: 600; }
+/* ===== Coach ===== */
+.coach-form { display: grid; gap: 18px; margin-top: 20px; }
+.coach-form .chips { gap: 6px 4px; }
+.notice { background: var(--block); padding: 18px 20px; display: grid; gap: 6px; justify-items: start; }
+.notice strong { font: var(--display); font-size: 26px; }
 .notice p { color: var(--ink-2); }
-.report { display: grid; gap: 26px; margin-top: 8px; animation: page-in .4s var(--ease); }
-.report h3 { font: 700 22px/1 var(--display); text-transform: uppercase; letter-spacing: .03em; margin-bottom: 8px; }
+.report { display: grid; gap: 26px; margin-top: 4px; animation: page-in .4s var(--ease); }
+.report h3 { font: var(--display); font-size: 29px; margin-bottom: 8px; }
 .report p, .report li { max-width: 62ch; }
-.report ol { padding: 0; list-style: none; counter-reset: n; display: grid; gap: 10px; }
-.report li { counter-increment: n; display: grid; grid-template-columns: 26px minmax(0, 1fr); }
-.report li::before { content: counter(n); font: 800 22px/1.15 var(--display); color: var(--accent); }
+.report ol { padding: 0; list-style: none; counter-reset: n; display: grid; gap: 12px; }
+.report li { counter-increment: n; display: grid; grid-template-columns: 32px minmax(0, 1fr); }
+.report li::before { content: counter(n); font: var(--display); font-size: 28px; line-height: .9; color: var(--mint); }
 .report-meta { color: var(--ink-2); font-size: 15px; }
-.pulse { display: grid; gap: 12px; margin-top: 8px; }
-.pulse i { height: 16px; border-radius: 8px; background: var(--sunk); animation: pulse 1.3s ease-in-out infinite; }
+.pulse { display: grid; gap: 10px; }
+.pulse i { height: 18px; background: var(--block); transform: skewX(var(--skew)); animation: pulse 1.3s ease-in-out infinite; }
 .pulse i:nth-child(2) { width: 86%; animation-delay: .12s; }
 .pulse i:nth-child(3) { width: 64%; animation-delay: .24s; }
 @keyframes pulse { 50% { opacity: .35; } }
 
-/* ---------- Sheets ---------- */
+/* ===== Sheets ===== */
 .sheet { position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column; justify-content: flex-end; }
-.sheet-backdrop { position: absolute; inset: 0; background: var(--scrim); opacity: 0; transition: opacity .32s; }
+.sheet-backdrop { position: absolute; inset: 0; background: rgba(4, 8, 26, .72); opacity: 0; transition: opacity .3s; }
 .sheet.open .sheet-backdrop { opacity: 1; }
-.sheet-panel { position: relative; width: 100%; max-width: 560px; max-height: 92dvh; margin: 0 auto; background: var(--bg); border-radius: 26px 26px 0 0; display: flex; flex-direction: column; transform: translateY(102%); transition: transform .42s var(--ease); padding-bottom: env(safe-area-inset-bottom, 0px); outline: 0; }
+.sheet-panel { position: relative; width: 100%; max-width: 560px; max-height: 94dvh; margin: 0 auto; background: var(--bg); display: flex; flex-direction: column; transform: translateY(102%); transition: transform .38s var(--ease); padding: 30px 0 env(safe-area-inset-bottom, 0px); outline: 0; clip-path: polygon(0 26px, 100% 0, 100% 100%, 0 100%); }
+.sheet-panel::before { content: ""; position: absolute; inset: 0 0 auto; height: 34px; background: var(--mint); clip-path: polygon(0 26px, 100% 0, 100% 7px, 0 33px); }
 .sheet.open .sheet-panel { transform: none; }
-.sheet-full .sheet-panel { max-width: none; max-height: none; height: 100%; border-radius: 0; transform: none; padding-top: env(safe-area-inset-top, 0px); clip-path: circle(var(--r0, 0px) at var(--ox, 50%) var(--oy, 100%)); transition: clip-path .46s cubic-bezier(.5, 0, .2, 1); }
-.sheet-full.open .sheet-panel { clip-path: circle(var(--r1, 150vmax) at var(--ox, 50%) var(--oy, 100%)); }
-.sheet-full.settled .sheet-panel { clip-path: none; transition: none; }
-.sheet-full .sheet-panel::after { content: ""; position: absolute; inset: 0; background: var(--accent); pointer-events: none; opacity: 1; transition: opacity .3s; }
-.sheet-full.open .sheet-panel::after { opacity: 0; transition: opacity .42s .1s; }
+.sheet-full .sheet-panel { max-width: none; max-height: none; height: 100%; padding-top: env(safe-area-inset-top, 0px); clip-path: none; transform: translateX(102%); }
+.sheet-full .sheet-panel::before { display: none; }
 .sheet-col { width: 100%; max-width: 560px; margin: 0 auto; padding-left: var(--gutter-l); padding-right: var(--gutter-r); }
-.sheet-bar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; min-height: 60px; padding-block: 8px; flex-shrink: 0; }
-.sheet-bar h2 { font: 700 26px/1 var(--display); text-transform: uppercase; letter-spacing: .02em; text-align: center; }
-.sheet-bar > :first-child { justify-self: start; margin-left: -10px; }
-.sheet-bar > :last-child { justify-self: end; }
-.sheet-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
-.sheet-foot { flex-shrink: 0; padding-block: 12px 14px; }
-.stack { display: grid; gap: 24px; padding-block: 6px 28px; }
+.sheet-bar { display: flex; align-items: center; min-height: 56px; gap: 4px; flex-shrink: 0; }
+.sheet-bar h2 { flex: 1; min-width: 0; font: var(--display); font-size: 32px; }
+.sheet-bar > .icon-btn:first-child { margin-left: -12px; }
+.sheet-bar .x-right { order: 3; margin-right: -12px; }
+.sheet-body { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+.sheet-foot { flex-shrink: 0; padding-block: 10px 14px; }
+.stack { display: grid; gap: 24px; padding-block: 8px 28px; }
 .stack > * { min-width: 0; }
 
-/* Sessie loggen */
-.ex-list { display: grid; gap: 12px; }
-.ex { background: var(--surface); border-radius: 20px; padding: 8px 8px 8px 16px; }
-.ex.new, .set.new { animation: ex-in .32s var(--ease); }
-@keyframes ex-in { from { opacity: 0; transform: translateY(8px); } }
-.ex-head { display: flex; align-items: center; gap: 6px; }
-.ex-name { flex: 1; min-width: 0; text-align: left; font-weight: 700; font-size: 18px; min-height: 44px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ex-prev { color: var(--ink-2); font-size: 14.5px; padding-right: 8px; margin: 0 0 8px; }
-.ex .load { display: flex; margin: 0 0 10px; }
-.ex .load button { flex: 1 1 auto; height: 36px; padding: 0 8px; font-size: 14px; }
-.sets { display: grid; gap: 6px; padding-right: 2px; }
-.set { display: grid; grid-template-columns: 22px minmax(0, 1fr) 14px minmax(0, 1fr) 40px; gap: 8px; align-items: center; }
-.set-n { font: 700 20px/1 var(--display); color: var(--ink-3); text-align: center; }
-.set .x { color: var(--ink-3); text-align: center; }
-.set .input { background: var(--bg); height: 48px; text-align: center; font-weight: 600; font-variant-numeric: tabular-nums; }
-.set .input::placeholder { font-weight: 400; }
-.add-row { min-height: 44px; padding: 0 6px; font-weight: 600; font-size: 15.5px; color: var(--accent); }
+/* ===== Sessie ===== */
+#sheet-log .sheet-bar h2 { font: 400 17px/1.2 var(--font); color: var(--ink-2); }
+.now-head h1 { font: var(--display); font-size: 58px; line-height: .95; overflow-wrap: anywhere; }
+.now-head h1.long { font-size: 44px; }
+.now-head p { margin-top: 8px; color: var(--ink-2); }
+.done-sets { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 0; margin: 12px -4px 0; }
+.done-set { position: relative; z-index: 0; height: 54px; display: flex; align-items: center; justify-content: center; gap: 8px; font: var(--display); font-size: 29px; white-space: nowrap; }
+.done-set::before { content: ""; position: absolute; inset: 0 6px; background: var(--block); transform: skewX(var(--skew)); z-index: -1; }
+.done-set .ic { color: var(--zee); stroke-width: 4; }
+.done-set[aria-pressed="true"]::before { background: var(--line); box-shadow: inset 0 0 0 3px var(--mint); }
+.slab { position: relative; margin: 10px calc(-1 * var(--gutter-r)) 0 calc(-1 * var(--gutter-l)); padding: 34px var(--gutter-r) 48px var(--gutter-l); background: var(--mint); color: var(--bg); clip-path: polygon(0 36px, 100% 0, 100% calc(100% - 36px), 0 100%); }
+.slab h2 { text-align: center; font: var(--display); font-size: 28px; }
+.slab .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; padding: 0 4px; margin-top: 4px; }
+.count { display: flex; flex-direction: column; align-items: center; min-width: 0; }
+.count input { width: calc(100% + 24px); margin: 0 -12px; height: 92px; padding: 0; border: 0; border-radius: 0; background: none; text-align: center; font: var(--display); font-size: 98px; line-height: 92px; color: var(--bg); }
+.count input.m { font-size: 78px; } .count input.s { font-size: 62px; }
+.count input:focus { outline: 0; box-shadow: inset 0 -5px 0 var(--bg); }
+.count label { margin-top: 8px; font-size: 16px; font-weight: 600; white-space: nowrap; }
+.count div { margin-top: 10px; width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
+.count button { height: 58px; background: var(--bg); color: var(--mint); display: grid; place-items: center; transform: skewX(var(--skew)); }
+.count button:active { background: var(--line); }
+.count button .ic { width: 28px; height: 28px; stroke-width: 3.5; }
+.slab .btn { margin-top: 16px; height: 64px; }
+.slab .small { display: flex; justify-content: center; margin-top: 4px; }
+.slab .text-btn { color: var(--bg); font-weight: 700; }
+.ready { padding-top: 46px; display: grid; gap: 2px; }
+.ready h2 { font-size: 44px; }
+.ready p { text-align: center; font-weight: 600; }
+.ex-tools { display: grid; gap: 4px; margin-top: 14px; }
+.ex-row { width: 100%; min-height: 64px; padding: 8px 0; border-top: 2px solid var(--line); display: flex; align-items: center; justify-content: space-between; gap: 12px; text-align: left; }
+.ex-row strong { display: block; font: var(--display); font-size: 25px; }
+.ex-row small { display: block; color: var(--ink-3); font-size: 15px; }
+.ex-row.full .ic { color: var(--zee); stroke-width: 4; }
+.more { border-top: 2px solid var(--line); }
+.more > summary { list-style: none; min-height: 60px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; font-weight: 600; }
+.more > summary::-webkit-details-marker { display: none; }
+.more[open] > summary .chev { transform: rotate(180deg); }
 .hangs { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-.hangs .input { width: 84px; text-align: center; font-weight: 600; font-variant-numeric: tabular-nums; }
-.hangs .icon-btn { background: var(--surface); width: 50px; height: 50px; border-radius: 14px; }
-.stepper { display: inline-flex; align-items: center; background: var(--bg); border-radius: 12px; }
-.stepper button { width: 40px; height: 40px; font-size: 20px; font-weight: 600; color: var(--ink-2); }
-.stepper output { min-width: 58px; text-align: center; font-weight: 600; font-size: 15.5px; font-variant-numeric: tabular-nums; }
-.r-ex { display: grid; grid-template-columns: minmax(0, 1fr) auto 40px; align-items: center; gap: 6px; background: var(--surface); border-radius: 16px; padding: 6px 4px 6px 16px; }
-.r-ex .ex-name { font-size: 16.5px; font-weight: 600; min-height: 0; line-height: 44px; }
+.hangs .input { width: 84px; text-align: center; font-weight: 600; }
+.hangs .icon-btn { background: var(--block); height: 52px; }
 
-/* Kiezer en instellingen */
+/* ===== Kiezer, routines, instellingen ===== */
+.ex-list { display: grid; gap: 8px; }
+.r-ex { display: grid; grid-template-columns: minmax(0, 1fr) auto 44px; align-items: center; gap: 6px; background: var(--block); padding: 6px 0 6px 16px; }
+.r-ex .ex-name { font-weight: 600; }
+.stepper { display: inline-flex; align-items: center; background: var(--bg); }
+.stepper button { width: 44px; height: 44px; font-size: 22px; font-weight: 700; color: var(--mint); }
+.stepper output { min-width: 50px; text-align: center; font-weight: 600; font-size: 15.5px; }
 .pick-list { list-style: none; padding: 0 0 20px; }
-.pick-list li button { width: 100%; text-align: left; min-height: 50px; padding: 8px 0; border-bottom: 1px solid var(--line); font-weight: 500; }
-.pick-list li.new button { color: var(--accent); font-weight: 600; }
-.pick-group { font: 700 19px/1 var(--display); text-transform: uppercase; letter-spacing: .05em; color: var(--ink-2); padding: 18px 0 4px; }
-.set-group { display: grid; gap: 12px; }
-.set-group + .set-group { border-top: 1px solid var(--line); padding-top: 22px; }
-.set-group h3 { font: 700 23px/1 var(--display); text-transform: uppercase; letter-spacing: .03em; }
+.pick-list li button { width: 100%; text-align: left; min-height: 52px; padding: 8px 0; border-top: 2px solid var(--line); font-weight: 600; }
+.pick-list li.new button { color: var(--mint); }
+.pick-group { font: var(--display); font-size: 26px; padding: 18px 0 8px; }
+.set-group { display: grid; gap: 14px; }
+.set-group + .set-group { border-top: 2px solid var(--line); padding-top: 22px; }
+.set-group h3 { font: var(--display); font-size: 30px; }
 .inline { display: flex; gap: 10px; align-items: center; }
 .inline .input { flex: 1; }
+.plan { display: grid; gap: 6px; }
+.plan div { display: grid; grid-template-columns: 110px minmax(0, 1fr); align-items: center; }
+.plan label { font-weight: 600; }
 .routine-rows { list-style: none; padding: 0; display: grid; gap: 8px; }
-.routine-rows li { display: grid; grid-template-columns: minmax(0, 1fr) 40px 40px; align-items: center; background: var(--surface); border-radius: 16px; padding: 8px 6px 8px 16px; }
-.routine-rows strong { display: block; font-weight: 600; }
-.routine-rows small { display: block; color: var(--ink-2); font-size: 14.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.routine-rows li { display: grid; grid-template-columns: minmax(0, 1fr) 44px 44px; align-items: center; background: var(--block); padding: 8px 0 8px 16px; }
+.routine-rows strong { display: block; font: var(--display); font-size: 24px; }
+.routine-rows small { display: block; color: var(--ink-2); font-size: 15px; }
 
-/* ---------- Toast ---------- */
-.toast { position: fixed; z-index: 500; left: 50%; top: calc(12px + env(safe-area-inset-top, 0px)); transform: translate(-50%, -140%); max-width: calc(100vw - 32px); background: var(--ink); color: var(--bg); border-radius: 999px; padding: 6px 8px 6px 20px; min-height: 48px; display: flex; align-items: center; gap: 12px; font-weight: 600; font-size: 15.5px; box-shadow: var(--shadow); transition: transform .4s var(--ease); }
+/* ===== Toast ===== */
+.toast { position: fixed; z-index: 500; left: 50%; top: calc(12px + env(safe-area-inset-top, 0px)); transform: translate(-50%, -160%); width: max-content; max-width: calc(100vw - 32px); background: var(--ink); color: var(--bg); padding: 4px 8px 4px 20px; min-height: 50px; display: flex; align-items: center; gap: 12px; font-weight: 700; font-size: 16px; transition: transform .35s var(--ease); }
 .toast.show { transform: translate(-50%, 0); }
 .toast span { padding-right: 12px; }
-.toast button { height: 36px; padding: 0 14px; border-radius: 999px; background: color-mix(in srgb, var(--bg) 18%, transparent); color: var(--bg); font-weight: 700; white-space: nowrap; }
-.toast button:focus-visible { outline-color: var(--bg); }
+.toast button { min-height: 44px; padding: 0 12px; background: var(--bg); color: var(--mint); font-weight: 700; white-space: nowrap; }
+.toast button:focus-visible { outline-color: var(--lila); }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; transition-duration: .01ms !important; transition-delay: 0s !important; }
@@ -352,22 +369,24 @@ input[type="date"].input { -webkit-appearance: none; appearance: none; display: 
   <!-- VANDAAG -->
   <section class="page page-home" id="page-home">
     <header class="home-top">
-      <div class="page-head">
-        <p class="eyebrow" id="home-date"></p>
-        <h1 class="title" id="home-greeting"></h1>
-      </div>
+      <h1 id="home-title"></h1>
       <button type="button" class="icon-btn" id="open-settings" aria-label="Instellingen">
         <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h8M18 8h2M4 16h2M12 16h8"/><circle cx="15" cy="8" r="2.5"/><circle cx="9" cy="16" r="2.5"/></svg>
       </button>
     </header>
-    <div class="home-center">
-      <div class="dial">
-        <svg id="week-ring" viewBox="0 0 300 300" role="img" aria-label=""></svg>
-        <button type="button" class="log-btn" id="log-btn"><b id="log-btn-label">Log<br>sessie</b></button>
-      </div>
-      <p class="home-stat" id="home-stat"></p>
-      <p class="home-last" id="home-last"></p>
-    </div>
+    <aside class="move-in" id="move-in" hidden>
+      <strong>Neem je logs mee</strong>
+      <p>Maak in je oude app een back-up bij Instellingen en kies dat bestand hier.</p>
+      <button type="button" class="text-btn" id="move-in-go">Back-up kiezen</button>
+      <button type="button" class="icon-btn sm" id="move-in-x" aria-label="Niet meer tonen"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </aside>
+    <div class="bars" id="week-bars" role="img"></div>
+    <section class="next">
+      <h2 id="next-title"></h2>
+      <p class="sub" id="next-sub"></p>
+      <button type="button" class="btn" id="log-btn"></button>
+    </section>
+    <button type="button" class="goal-row" id="goal-row"></button>
     <section class="cal" id="home-cal" aria-label="Trainingskalender"></section>
   </section>
 
@@ -388,7 +407,7 @@ input[type="date"].input { -webkit-appearance: none; appearance: none; display: 
       <h2 class="h2">Ritme</h2>
       <dl class="figs" id="figs"></dl>
       <div class="weeks" id="weeks" role="img"></div>
-      <p class="cap">Sessies per week, laatste 12 weken</p>
+      <p class="cap">Trainingen per week, laatste 12 weken</p>
     </section>
     <section class="block">
       <div class="block-head">
@@ -415,13 +434,12 @@ input[type="date"].input { -webkit-appearance: none; appearance: none; display: 
         <button type="button" role="radio" aria-checked="false" data-v="month">Deze maand</button>
       </div>
       <div class="chips" id="coach-goal" role="radiogroup" aria-label="Doel"></div>
-      <button type="button" class="btn btn-primary" id="coach-run">Analyseer</button>
+      <button type="button" class="btn block" id="coach-run">Analyseer</button>
     </div>
     <div class="block" id="coach-out" aria-live="polite"></div>
   </section>
 
   <nav class="tabs" aria-label="Hoofdmenu">
-    <span class="tab-ind" aria-hidden="true"></span>
     <button type="button" class="tab" data-page="home" aria-current="page">
       <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3" fill="currentColor" stroke="none"/></svg>Vandaag
     </button>
@@ -441,49 +459,47 @@ input[type="date"].input { -webkit-appearance: none; appearance: none; display: 
 <div class="sheet sheet-full" id="sheet-log" role="dialog" aria-modal="true" aria-labelledby="log-title" hidden>
   <div class="sheet-panel" tabindex="-1">
     <div class="sheet-col sheet-bar">
-      <button type="button" class="icon-btn" data-close aria-label="Sluiten, concept blijft bewaard">
-        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+      <button type="button" class="icon-btn" data-close aria-label="Terug, je training blijft bewaard">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
       </button>
-      <h2 id="log-title">Nieuwe sessie</h2>
+      <h2 id="log-title">Nieuwe training</h2>
       <button type="button" class="text-btn muted" id="log-clear">Wis</button>
     </div>
     <div class="sheet-body">
-      <div class="sheet-col stack">
-        <div class="field" id="log-routines-field">
-          <span class="label">Begin met een routine</span>
-          <div class="chips" id="log-routines"></div>
-        </div>
-        <div class="field">
-          <span class="label" id="log-type-label">Type</span>
-          <div class="chips" id="log-types" role="radiogroup" aria-labelledby="log-type-label"></div>
-        </div>
-        <div class="field">
-          <span class="label">Oefeningen</span>
-          <div class="ex-list" id="log-exercises"></div>
-          <button type="button" class="add-btn" id="log-add-ex">+ Oefening</button>
-        </div>
-        <div class="field">
-          <span class="label">Dead hang, seconden per set</span>
-          <div class="hangs" id="log-hangs"></div>
-          <p class="hint" id="log-hang-prev"></p>
-        </div>
-        <div class="field">
-          <label for="log-date">Datum</label>
-          <input class="input" type="date" id="log-date">
-        </div>
-        <div class="field">
-          <span class="label" id="log-goal-label">Doel</span>
-          <div class="chips" id="log-goals" role="radiogroup" aria-labelledby="log-goal-label"></div>
-        </div>
-        <div class="field">
-          <label for="log-note">Notitie</label>
-          <input class="input" type="text" id="log-note" placeholder="Bijv. vermoeid, goede pump" autocomplete="off">
-        </div>
-        <div><button type="button" class="text-btn" id="log-save-routine">Bewaar deze oefeningen als routine</button></div>
+      <div class="sheet-col" id="log-main"></div>
+      <div class="sheet-col">
+        <button type="button" class="add-btn" id="log-add-ex" style="margin:14px 0 18px">+ Oefening</button>
+        <details class="more" id="log-more">
+          <summary>Dead hang, datum en notitie <svg class="ic chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+          <div class="stack">
+            <div class="field">
+              <span class="label">Dead hang, seconden per set</span>
+              <div class="hangs" id="log-hangs"></div>
+              <p class="hint" id="log-hang-prev"></p>
+            </div>
+            <div class="field" id="log-type-field">
+              <span class="label" id="log-type-label">Type</span>
+              <div class="chips" id="log-types" role="radiogroup" aria-labelledby="log-type-label"></div>
+            </div>
+            <div class="field">
+              <label for="log-date">Datum</label>
+              <input class="input" type="date" id="log-date">
+            </div>
+            <div class="field">
+              <span class="label" id="log-goal-label">Doel</span>
+              <div class="chips" id="log-goals" role="radiogroup" aria-labelledby="log-goal-label"></div>
+            </div>
+            <div class="field">
+              <label for="log-note">Notitie</label>
+              <input class="input" type="text" id="log-note" placeholder="Bijv. vermoeid, goede pump" autocomplete="off">
+            </div>
+            <button type="button" class="text-btn" id="log-save-routine">Bewaar deze oefeningen als routine</button>
+          </div>
+        </details>
       </div>
     </div>
-    <div class="sheet-col sheet-foot">
-      <button type="button" class="btn btn-primary block" id="log-save">Sessie opslaan</button>
+    <div class="sheet-col sheet-foot" id="log-foot">
+      <button type="button" class="btn quiet block s" id="log-save">Training opslaan</button>
     </div>
   </div>
 </div>
@@ -493,11 +509,10 @@ input[type="date"].input { -webkit-appearance: none; appearance: none; display: 
   <div class="sheet-backdrop" data-close></div>
   <div class="sheet-panel" tabindex="-1" style="height:88dvh">
     <div class="sheet-col sheet-bar">
-      <button type="button" class="icon-btn" data-close aria-label="Sluiten">
+      <button type="button" class="icon-btn x-right" data-close aria-label="Sluiten">
         <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
       </button>
       <h2 id="picker-title">Oefening</h2>
-      <span></span>
     </div>
     <div class="sheet-col" style="padding-bottom:6px">
       <input class="input" type="search" id="picker-q" placeholder="Zoek of typ een nieuwe oefening" autocomplete="off" aria-label="Zoek oefening">
@@ -511,17 +526,16 @@ input[type="date"].input { -webkit-appearance: none; appearance: none; display: 
   <div class="sheet-backdrop" data-close></div>
   <div class="sheet-panel" tabindex="-1">
     <div class="sheet-col sheet-bar">
-      <button type="button" class="icon-btn" data-close aria-label="Sluiten">
+      <button type="button" class="icon-btn x-right" data-close aria-label="Sluiten">
         <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
       </button>
       <h2 id="weight-title">Meting</h2>
-      <span></span>
     </div>
     <div class="sheet-body"><div class="sheet-col stack">
       <div class="field"><label for="weight-val">Gewicht in kg</label><input class="input num" id="weight-val" type="text" inputmode="decimal" placeholder="Bijv. 74,5" autocomplete="off"></div>
       <div class="field"><label for="weight-date">Datum</label><input class="input" type="date" id="weight-date"></div>
     </div></div>
-    <div class="sheet-col sheet-foot"><button type="button" class="btn btn-primary block" id="weight-save">Meting opslaan</button></div>
+    <div class="sheet-col sheet-foot"><button type="button" class="btn block" id="weight-save">Meting opslaan</button></div>
   </div>
 </div>
 
@@ -530,11 +544,10 @@ input[type="date"].input { -webkit-appearance: none; appearance: none; display: 
   <div class="sheet-backdrop" data-close></div>
   <div class="sheet-panel" tabindex="-1">
     <div class="sheet-col sheet-bar">
-      <button type="button" class="icon-btn" data-close aria-label="Sluiten">
+      <button type="button" class="icon-btn x-right" data-close aria-label="Sluiten">
         <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
       </button>
       <h2 id="goal-title">Doelgewicht</h2>
-      <span></span>
     </div>
     <div class="sheet-body"><div class="sheet-col stack">
       <div class="field"><label for="goal-val">Doel in kg</label><input class="input num" id="goal-val" type="text" inputmode="decimal" placeholder="Bijv. 78" autocomplete="off"></div>
@@ -547,7 +560,7 @@ input[type="date"].input { -webkit-appearance: none; appearance: none; display: 
         </div>
       </div>
     </div></div>
-    <div class="sheet-col sheet-foot"><button type="button" class="btn btn-primary block" id="goal-save">Doel opslaan</button></div>
+    <div class="sheet-col sheet-foot"><button type="button" class="btn block" id="goal-save">Doel opslaan</button></div>
   </div>
 </div>
 
@@ -556,28 +569,24 @@ input[type="date"].input { -webkit-appearance: none; appearance: none; display: 
   <div class="sheet-backdrop" data-close></div>
   <div class="sheet-panel" tabindex="-1">
     <div class="sheet-col sheet-bar">
-      <button type="button" class="icon-btn" data-close aria-label="Sluiten">
+      <button type="button" class="icon-btn x-right" data-close aria-label="Sluiten">
         <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
       </button>
       <h2 id="settings-title">Instellingen</h2>
-      <span></span>
     </div>
     <div class="sheet-body"><div class="sheet-col stack">
       <section class="set-group">
         <h3>Jij</h3>
-        <div class="field"><label for="name-input">Naam, voor de begroeting</label><input class="input" id="name-input" type="text" placeholder="Bijv. Max" autocomplete="given-name"></div>
-        <div class="field">
-          <span class="label" id="theme-label">Weergave</span>
-          <div class="seg" id="theme-seg" role="radiogroup" aria-labelledby="theme-label">
-            <button type="button" role="radio" aria-checked="true" data-v="auto">Automatisch</button>
-            <button type="button" role="radio" aria-checked="false" data-v="light">Licht</button>
-            <button type="button" role="radio" aria-checked="false" data-v="dark">Donker</button>
-          </div>
-        </div>
+        <div class="field"><label for="name-input">Naam</label><input class="input" id="name-input" type="text" placeholder="Bijv. Max" autocomplete="given-name"></div>
+      </section>
+      <section class="set-group">
+        <h3>Weekschema</h3>
+        <p class="hint">Dan staat je training op Vandaag al klaar. Bij een soort training laadt de app de oefeningen van je vorige keer.</p>
+        <div class="plan" id="plan"></div>
       </section>
       <section class="set-group">
         <h3>Routines</h3>
-        <p class="hint">Vaste sessies die je met één tik laadt bij het loggen.</p>
+        <p class="hint">Vaste trainingen die je met één tik laadt.</p>
         <ul class="routine-rows" id="routine-rows"></ul>
         <button type="button" class="add-btn" id="routine-new">+ Nieuwe routine</button>
       </section>
@@ -600,10 +609,10 @@ input[type="date"].input { -webkit-appearance: none; appearance: none; display: 
       </section>
       <section class="set-group">
         <h3>Gegevens</h3>
-        <p class="hint">Alles staat lokaal in deze browser. Maak af en toe een back-up.</p>
+        <p class="hint">Alles staat alleen op dit toestel. Maak af en toe een back-up.</p>
         <div class="inline-actions">
-          <button type="button" class="text-btn" id="data-export">Exporteer als JSON</button>
-          <button type="button" class="text-btn" id="data-import">Importeer back-up</button>
+          <button type="button" class="text-btn" id="data-export">Back-up maken</button>
+          <button type="button" class="text-btn" id="data-import">Back-up terugzetten</button>
           <input type="file" id="import-input" accept=".json,application/json" hidden>
         </div>
       </section>
@@ -616,11 +625,10 @@ input[type="date"].input { -webkit-appearance: none; appearance: none; display: 
   <div class="sheet-backdrop" data-close></div>
   <div class="sheet-panel" tabindex="-1">
     <div class="sheet-col sheet-bar">
-      <button type="button" class="icon-btn" data-close aria-label="Sluiten">
+      <button type="button" class="icon-btn x-right" data-close aria-label="Sluiten">
         <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
       </button>
       <h2 id="routine-title">Nieuwe routine</h2>
-      <span></span>
     </div>
     <div class="sheet-body"><div class="sheet-col stack">
       <div class="field"><label for="routine-name">Naam</label><input class="input" id="routine-name" type="text" placeholder="Bijv. Push A" autocomplete="off"></div>
@@ -634,7 +642,7 @@ input[type="date"].input { -webkit-appearance: none; appearance: none; display: 
         <button type="button" class="add-btn" id="routine-add-ex">+ Oefening</button>
       </div>
     </div></div>
-    <div class="sheet-col sheet-foot"><button type="button" class="btn btn-primary block" id="routine-save">Routine opslaan</button></div>
+    <div class="sheet-col sheet-foot"><button type="button" class="btn block" id="routine-save">Routine opslaan</button></div>
   </div>
 </div>
 
@@ -662,7 +670,7 @@ const ICON = {
 const K = {
   sessions: 'gymlog_sessions', exercises: 'gymlog_exercises', weights: 'gymlog_weight_entries',
   weightGoal: 'gymlog_weight_goal', templates: 'gymlog_templates', apiKey: 'gymlog_api_key',
-  theme: 'gymlog_theme', name: 'gymlog_username', draft: 'gymlog_draft', report: 'gymlog_last_report',
+  name: 'gymlog_username', draft: 'gymlog_draft', report: 'gymlog_last_report', plan: 'gymlog_plan', moved: 'gymlog_moved',
 };
 function readJSON(key, fallback) {
   try { const v = localStorage.getItem(key); return v === null ? fallback : JSON.parse(v); } catch { return fallback; }
@@ -707,8 +715,8 @@ function addExerciseToLibrary(name) {
   }
 }
 
-const TYPES = ['push', 'pull', 'legs', 'chest', 'back', 'shoulders', 'arms', 'full', 'cardio', 'other'];
-const typeLabels = { push: 'Push', pull: 'Pull + Triceps', legs: 'Leg day', shoulders: 'Shoulders + Arms', chest: 'Chest', back: 'Back + Triceps', arms: 'Arms', full: 'Full Body', cardio: 'Cardio', other: 'Overig' };
+const TYPES = ['push', 'pull', 'legs', 'chest', 'chestback', 'back', 'shoulders', 'arms', 'full', 'cardio', 'other'];
+const typeLabels = { push: 'Push', pull: 'Pull + Triceps', legs: 'Leg day', shoulders: 'Shoulders + Arms', chest: 'Chest', chestback: 'Chest + Back', back: 'Back + Triceps', arms: 'Arms', full: 'Full Body', cardio: 'Cardio', other: 'Overig' };
 const typeLabel = t => typeLabels[t] || t || 'Sessie';
 const GOALS = { spiermassa: 'Spiermassa', kracht: 'Kracht', conditie: 'Conditie', vetverlies: 'Vetverlies', revalidatie: 'Revalidatie' };
 const COACH_GOALS = { spiermassa: 'Spiermassa', kracht: 'Kracht', conditie: 'Conditie', vetverlies: 'Vetverlies', algemeen: 'Algemeen' };
@@ -749,11 +757,11 @@ const KG_FIELD = {
   arm: { ph: 'kg/arm', label: 'kg per arm' },
   bw: { ph: '+kg', label: 'extra kg bovenop lichaamsgewicht, optioneel' },
 };
-/* Oude sessies hebben geen load: zonder gewicht bij alle sets was het lichaamsgewicht */
-const loadOf = ex => (LOADS[ex.load] ? ex.load : ex.sets && ex.sets.length && ex.sets.every(s => !s.kg) ? 'bw' : 'total');
+/* Oude sessies hebben geen load maar soms perArm: zonder gewicht bij alle sets was het lichaamsgewicht */
+const loadOf = ex => (LOADS[ex.load] ? ex.load : ex.perArm ? 'arm' : ex.sets && ex.sets.length && ex.sets.every(s => !s.kg) ? 'bw' : 'total');
 function setsText(sets, load = 'total') {
-  if (load === 'bw') return sets.map(s => (s.kg ? `${s.reps}×+${num(s.kg)}` : `${s.reps}`)).join(' · ') + ', lichaamsgewicht';
-  const txt = sets.map(s => (s.kg ? `${s.reps}×${num(s.kg)}` : `${s.reps}`)).join(' · ');
+  if (load === 'bw') return sets.map(s => (s.kg ? `${s.reps}×+${num(s.kg)}` : `${s.reps}`)).join(', ') + ', eigen gewicht';
+  const txt = sets.map(s => (s.kg ? `${s.reps}×${num(s.kg)}` : `${s.reps}`)).join(', ');
   return load === 'arm' ? txt + ', per arm' : txt;
 }
 
@@ -986,22 +994,11 @@ const UNDO = 'Ongedaan maken';
 /* ---------- Sheets ---------- */
 const openSheets = [];
 const onClose = {};
-function setOrigin(el) {
-  const panel = $('.sheet-panel', el), origin = el._origin && document.contains(el._origin) ? el._origin : null;
-  const w = window.innerWidth, h = window.innerHeight;
-  let ox = w / 2, oy = h, r0 = 0;
-  if (origin) { const r = origin.getBoundingClientRect(); if (r.width) { ox = r.left + r.width / 2; oy = r.top + r.height / 2; r0 = r.width / 2; } }
-  const r1 = Math.max(Math.hypot(ox, oy), Math.hypot(w - ox, oy), Math.hypot(ox, h - oy), Math.hypot(w - ox, h - oy)) + 4;
-  panel.style.setProperty('--ox', ox + 'px'); panel.style.setProperty('--oy', oy + 'px');
-  panel.style.setProperty('--r0', r0 + 'px'); panel.style.setProperty('--r1', r1 + 'px');
-}
-function openSheet(id, origin) {
+function openSheet(id) {
   const el = $('#sheet-' + id);
   if (openSheets.includes(el)) return;
   clearTimeout(el._hideTimer);
   const panel = $('.sheet-panel', el);
-  el._origin = origin || null;
-  if (el.classList.contains('sheet-full')) { el.classList.remove('settled'); setOrigin(el); el._settleTimer = setTimeout(() => el.classList.add('settled'), 560); }
   el._returnFocus = document.activeElement;
   (openSheets[openSheets.length - 1] || $('#app')).inert = true;
   el.style.zIndex = 100 + openSheets.length;
@@ -1017,7 +1014,6 @@ function openSheet(id, origin) {
 function closeSheet() {
   const el = openSheets.pop();
   if (!el) return;
-  if (el.classList.contains('sheet-full')) { clearTimeout(el._settleTimer); setOrigin(el); el.classList.remove('settled'); void el.offsetWidth; }
   el.classList.remove('open');
   el.inert = true;
   (openSheets[openSheets.length - 1] || $('#app')).inert = false;
@@ -1054,65 +1050,133 @@ function go(page, instant) {
   PAGES.forEach(p => { const el = $('#page-' + p); el.hidden = p !== page; el.classList.remove('enter'); });
   if (!instant) { const el = $('#page-' + page); void el.offsetWidth; el.classList.add('enter'); }
   $$('.tab').forEach(t => (t.dataset.page === page ? t.setAttribute('aria-current', 'page') : t.removeAttribute('aria-current')));
-  $('.tabs').style.setProperty('--i', PAGES.indexOf(page));
   window.scrollTo(0, 0);
   render[page]();
 }
 $('.tabs').addEventListener('click', e => { const t = e.target.closest('.tab'); if (t && t.dataset.page !== current) go(t.dataset.page); });
 
 /* ---------- Vandaag ---------- */
-function ringArc(r, a0, a1) {
-  const p = a => { const rad = a * Math.PI / 180; return `${(150 + r * Math.cos(rad)).toFixed(2)} ${(150 + r * Math.sin(rad)).toFixed(2)}`; };
-  return `M${p(a0)}A${r} ${r} 0 0 1 ${p(a1)}`;
+const DAYS = ['ma', 'di', 'wo', 'do', 'vr', 'za', 'zo'];
+const DAYS_LONG = ['Maandag', 'Dinsdag', 'Woensdag', 'Donderdag', 'Vrijdag', 'Zaterdag', 'Zondag'];
+const COUNT = ['nul', 'één', 'twee', 'drie', 'vier', 'vijf', 'zes', 'zeven'];
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+const shortType = { push: 'Push', pull: 'Pull', legs: 'Leg day', shoulders: 'Shoulders', chest: 'Chest', chestback: 'Chest + Back', back: 'Back', arms: 'Arms', full: 'Full body', cardio: 'Cardio', other: 'Overig' };
+/* Kleur per soort training, overal in de app dezelfde */
+const COLOR_GROUPS = [
+  ['lila', 'Push en armen', ['push', 'chest', 'chestback', 'shoulders', 'arms']],
+  ['ijs', 'Pull en rug', ['pull', 'back']],
+  ['mint', 'Benen en full body', ['legs', 'full']],
+  ['zee', 'Cardio', ['cardio']],
+  ['grijs', 'Overig', ['other']],
+];
+const typeColor = t => `var(--${(COLOR_GROUPS.find(g => g[2].includes(t)) || COLOR_GROUPS[4])[0]})`;
+const setCount = s => (s.exercises || []).reduce((a, e) => a + (e.sets ? e.sets.length : 0), 0);
+
+/* Weekschema: per weekdag '' (geen plan), 'rest', 'type:legs' of 'routine:<id>' */
+const getPlan = () => { const p = readJSON(K.plan, {}); return p && typeof p === 'object' ? p : {}; };
+const lastOfType = type => sortedSessions().find(s => s.type === type && s.exercises && s.exercises.length);
+const asTodo = exs => (exs || []).map(ex => ({ name: ex.name, load: LOADS[ex.load] ? ex.load : ex.sets && Array.isArray(ex.sets) ? loadOf(ex) : defaultLoad(ex.name), sets: Array.isArray(ex.sets) ? ex.sets.length : clamp(parseInt(ex.sets) || 3, 1, 10) }));
+function plannedFor(day) {
+  const v = String(getPlan()[day] || '');
+  if (v === 'rest') return { rest: true };
+  if (v.startsWith('routine:')) {
+    const tpl = getTemplates().find(t => String(t.id) === v.slice(8));
+    return tpl ? { type: TYPES.includes(tpl.type) ? tpl.type : 'other', title: tpl.name, exercises: asTodo(tpl.exercises) } : null;
+  }
+  if (v.startsWith('type:') && TYPES.includes(v.slice(5))) {
+    const type = v.slice(5), last = lastOfType(type);
+    return { type, title: shortType[type], exercises: last ? asTodo(last.exercises) : [] };
+  }
+  return null;
 }
+
 function renderHome(popDate) {
-  const now = new Date();
-  $('#home-date').textContent = dl(now, { weekday: 'long', day: 'numeric', month: 'long' });
-  const h = now.getHours();
-  const part = h < 6 ? 'Goedenacht' : h < 12 ? 'Goedemorgen' : h < 18 ? 'Goedemiddag' : 'Goedenavond';
+  const now = new Date(), mon = mondayOf(now), tIso = today(), todayIdx = (now.getDay() + 6) % 7;
+  const sessions = sortedSessions(), plan = plannedFor(todayIdx), open = loadDraft();
+  const byDay = DAYS.map((_, i) => sessions.filter(s => s.date === iso(addDays(mon, i))));
+  const doneToday = byDay[todayIdx].length > 0;
+  const before = byDay.filter((d, i) => d.length && i !== todayIdx).length;
+  const resting = plan && plan.rest && !doneToday && !open;
+
+  let title;
+  if (doneToday) title = `Nummer ${COUNT[before + 1]} staat,\nlekker gewerkt`;
+  else if (resting) title = before ? `${cap(COUNT[before])} gedaan,\nvandaag rust` : 'Vandaag rust,\nmorgen weer';
+  else title = `${before ? cap(COUNT[before]) + ' gedaan' : 'Nieuwe week'},\nvandaag nummer ${COUNT[before + 1]}`;
   const name = getName();
-  $('#home-greeting').textContent = name ? `${part}, ${name}` : part;
+  $('#home-title').textContent = doneToday && name ? `${title} ${name}` : title;
 
-  const sessions = sortedSessions();
-  const trained = new Set(sessions.map(s => s.date));
-  const mon = mondayOf(now), tIso = today();
-  const letters = ['M', 'D', 'W', 'D', 'V', 'Z', 'Z'], names = ['ma', 'di', 'wo', 'do', 'vr', 'za', 'zo'];
-  const seg = 360 / 7, gap = 7;
-  let svg = '', count = 0; const done = [];
-  for (let i = 0; i < 7; i++) {
-    const d = iso(addDays(mon, i)), on = trained.has(d);
-    if (on) { count++; done.push(names[i]); }
-    const a0 = -90 + i * seg + gap / 2, a1 = -90 + (i + 1) * seg - gap / 2, mid = ((a0 + a1) / 2) * Math.PI / 180;
-    svg += `<path class="ring-seg" d="${ringArc(126, a0, a1)}"/>`;
-    if (on) svg += `<path class="ring-seg on${d === popDate ? ' pop' : ''}" pathLength="1" d="${ringArc(126, a0, a1)}"/>`;
-    svg += `<text class="ring-letter${d === tIso ? ' today' : ''}" x="${(150 + 143 * Math.cos(mid)).toFixed(1)}" y="${(150 + 143 * Math.sin(mid)).toFixed(1)}">${letters[i]}</text>`;
-  }
-  const ring = $('#week-ring');
-  ring.innerHTML = svg;
-  ring.setAttribute('aria-label', done.length ? `Deze week getraind op ${done.join(', ')}` : 'Deze week nog niet getraind');
+  const most = Math.max(1, ...byDay.map(d => d.reduce((a, s) => a + setCount(s), 0)));
+  const said = [];
+  $('#week-bars').innerHTML = byDay.map((list, i) => {
+    const isToday = i === todayIdx, d = iso(addDays(mon, i));
+    let type = null, h = 0;
+    if (list.length) {
+      const sets = list.reduce((a, s) => a + setCount(s), 0);
+      type = list[0].type; h = sets ? .62 + .28 * sets / most : .52;
+      said.push(`${DAYS[i]} ${typeLabel(type)}`);
+    }
+    if (isToday && !resting) { h = 1; type = type || (open && open.type) || (plan && plan.type) || null; }
+    const label = type ? shortType[type] || typeLabel(type) : 'Vandaag';
+    const fill = h ? `${isToday && list.length ? CHECK : ''}<b>${esc(label)}</b>` : '';
+    return `<div class="bar${h ? ' on' : ''}${isToday ? ' today' : ''}${d === popDate ? ' pop' : ''}"${h ? ` style="--h:${h.toFixed(2)};--c:${type ? typeColor(type) : 'var(--mint)'}"` : ''}><div class="bar-fill">${fill}</div><span>${DAYS[i]}</span></div>`;
+  }).join('');
+  $('#week-bars').setAttribute('aria-label', said.length ? `Deze week getraind: ${said.join(', ')}` : 'Deze week nog niet getraind');
 
-  const draft = loadDraft();
-  $('#log-btn-label').innerHTML = draft ? 'Ga<br>verder' : 'Log<br>sessie';
-  $('#log-btn').setAttribute('aria-label', draft ? 'Ga verder met je sessie' : 'Log een sessie');
-  if (draft) {
-    $('#home-stat').textContent = 'Sessie in concept';
-    $('#home-last').textContent = `${typeLabel(draft.type)}, ${plural(draft.exercises.length, 'oefening', 'oefeningen')} ingevuld`;
+  let h2, sub, btn = 'Start training', quiet = false;
+  if (open) {
+    const n = open.exercises.length;
+    h2 = open.title || shortType[open.type]; btn = 'Ga verder';
+    sub = n ? `Bezig, ${plural(open.exercises.reduce((a, e) => a + e.sets.filter(s => s.done).length, 0), 'set', 'sets')} gedaan` : 'Je bent al begonnen';
+  } else if (doneToday) {
+    const s = byDay[todayIdx][0], n = setCount(s);
+    h2 = shortType[s.type] || typeLabel(s.type); btn = 'Nog een training'; quiet = true;
+    sub = n ? `Klaar voor vandaag, ${plural(n, 'set', 'sets')}` : `Klaar voor vandaag${s.cardio ? ', ' + cardioText(s.cardio) : ''}`;
+  } else if (resting) {
+    h2 = 'Rustdag'; sub = 'Eten, slapen, herstellen'; btn = 'Toch trainen'; quiet = true;
+  } else if (plan) {
+    h2 = plan.title;
+    const n = plan.exercises.length;
+    sub = n ? `${plural(n, 'oefening', 'oefeningen')}, begint met ${plan.exercises[0].name}` : plan.type === 'cardio' ? 'Log je tijd en afstand' : 'Kies je oefeningen bij de start';
   } else {
-    $('#home-stat').textContent = count ? `${plural(count, 'sessie', 'sessies')} deze week` : 'Nog niet getraind deze week';
     const last = sessions[0];
-    $('#home-last').textContent = last ? `Laatst: ${typeLabel(last.type)}, ${relDay(last.date)}` : 'Tik op de knop voor je eerste sessie';
+    h2 = 'Wat train je?';
+    sub = last ? `Laatst: ${typeLabel(last.type)}, ${relDay(last.date)}` : 'Log je eerste training';
   }
+  $('#next-title').textContent = h2;
+  $('#next-title').classList.toggle('long', h2.length > 11);
+  $('#next-sub').textContent = sub;
+  $('#log-btn').textContent = btn;
+  $('#log-btn').classList.toggle('quiet', quiet);
+
+  const weights = getWeights().slice().sort((a, b) => a.date.localeCompare(b.date)), goal = getWeightGoal(), row = $('#goal-row');
+  if (!weights.length) row.innerHTML = '<span>Gewicht</span><small>Eerste meting</small>';
+  else if (!goal || typeof goal.kg !== 'number') row.innerHTML = `<span>${num(weights[weights.length - 1].kg)} kg</span><small>Doel instellen</small>`;
+  else {
+    const a = weights[0].kg, b = weights[weights.length - 1].kg, pct = Math.abs(goal.kg - a) < .1 ? 100 : clamp((b - a) / (goal.kg - a) * 100, 0, 100);
+    row.innerHTML = `<span>${num(b)} kg</span><i><u style="width:${pct.toFixed(0)}%"></u></i><em>${num(goal.kg)} kg</em>`;
+  }
+
+  /* Alleen de meegeleverde sessies aanwezig: bied aan om de logs uit de oude app over te zetten */
+  $('#move-in').hidden = !!readRaw(K.moved) || sessions.some(s => s.id > 1e12);
   renderCalendar($('#home-cal'));
 }
 render.home = () => renderHome();
+$('#goal-row').addEventListener('click', () => {
+  const none = !getWeights().length, goal = getWeightGoal();
+  go('progress');
+  if (none) $('#weight-add').click();
+  else if (!goal) { const b = $('#weight-body [data-act="goal"]'); if (b) b.click(); }
+});
+$('#move-in-go').addEventListener('click', () => $('#import-input').click());
+$('#move-in-x').addEventListener('click', () => { writeRaw(K.moved, '1'); $('#move-in').hidden = true; });
 
 /* ---------- Jaarkalender: één vakje per dag, gevuld op trainingsdagen ---------- */
 let calYear = new Date().getFullYear();
 function renderCalendar(host) {
-  const dates = new Set(getSessions().map(s => s.date));
+  const dates = new Map(getSessions().map(s => [s.date, s.type]));
   const nowY = new Date().getFullYear(), tIso = today();
   let minY = nowY;
-  dates.forEach(d => { const y = parseInt(d); if (y && y < minY) minY = y; });
+  dates.forEach((_, d) => { const y = parseInt(d); if (y && y < minY) minY = y; });
   calYear = clamp(calYear, minY, nowY);
   let total = 0, months = '';
   for (let m = 0; m < 12; m++) {
@@ -1121,7 +1185,7 @@ function renderCalendar(host) {
     for (let d = 1; d <= n; d++) {
       const id = `${key}-${String(d).padStart(2, '0')}`, on = dates.has(id);
       if (on) count++;
-      cells += `<i class="${on ? 'on' : id > tIso ? 'future' : ''}${id === tIso ? ' today' : ''}"${d === 1 ? ` style="grid-column-start:${(first.getDay() + 6) % 7 + 1}"` : ''}></i>`;
+      cells += `<i class="${on ? 'on' : id > tIso ? 'future' : ''}${id === tIso ? ' today' : ''}" style="${d === 1 ? `grid-column-start:${(first.getDay() + 6) % 7 + 1};` : ''}${on ? `--c:${typeColor(dates.get(id))}` : ''}"></i>`;
     }
     total += count;
     const summary = `${dl(first, { month: 'long' })}: ${plural(count, 'trainingsdag', 'trainingsdagen')}`;
@@ -1136,8 +1200,8 @@ function renderCalendar(host) {
       <div class="cal-year"><b class="num">${calYear}</b>${minY < nowY ? step(-1, 'Vorig jaar', 'M15 6l-6 6 6 6') + step(1, 'Volgend jaar', 'M9 6l6 6-6 6') : ''}</div>
       <b class="cal-total num" aria-label="${plural(total, 'trainingsdag', 'trainingsdagen')} in ${calYear}">${total}</b>
     </div>
-    <p class="cal-sub">Eén vakje per dag, gevuld als je getraind hebt.</p>
-    <div class="cal-months">${months}</div>`;
+    <div class="cal-months">${months}</div>
+    <div class="cal-key">${COLOR_GROUPS.filter(g => [...dates].some(([d, t]) => parseInt(d) === calYear && typeColor(t) === `var(--${g[0]})`)).map(g => `<span><i style="--c:var(--${g[0]})"></i>${g[1]}</span>`).join('')}</div>`;
 }
 document.addEventListener('click', e => {
   const stepBtn = e.target.closest('[data-cal-step]');
@@ -1155,24 +1219,44 @@ document.addEventListener('click', e => {
   const heading = document.getElementById('m-' + monthBtn.dataset.month);
   if (heading) heading.scrollIntoView({ behavior: 'smooth', block: 'start' });
 });
-$('#log-btn').addEventListener('click', e => openLog(e.currentTarget));
+$('#log-btn').addEventListener('click', openLog);
 $('#open-settings').addEventListener('click', openSettings);
 
-/* ---------- Sessie loggen ---------- */
-let draft = null;
+/* ---------- Sessie loggen ----------
+   draft.exercises[].sets[]: { reps, kg, done }. Alleen sets met done tellen mee bij het opslaan.
+   draft.cur is de oefening in beeld, editing de set die je aanpast (of null). */
+let draft = null, editing = null, toolsOpen = false;
 let persistTimer;
+const CHECK = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const MINUS = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg>';
+const NEXT = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
+const TUNE = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h8M18 8h2M4 16h2M12 16h8"/><circle cx="15" cy="8" r="2.5"/><circle cx="9" cy="16" r="2.5"/></svg>';
+const comma = v => String(v).replace('.', ',');
+const isCardio = d => d.type === 'cardio' && !d.exercises.length;
+const cardioText = c => [c.km ? `${num(c.km)} km` : '', c.min ? `${num(c.min)} min` : ''].filter(Boolean).join(' in ');
+
 function loadDraft() {
   const d = readJSON(K.draft, null);
   if (!(d && typeof d === 'object' && Array.isArray(d.exercises) && Array.isArray(d.hangs))) return null;
-  d.exercises.forEach(ex => { if (!LOADS[ex.load]) ex.load = 'total'; });
+  d.exercises.forEach(ex => {
+    if (!LOADS[ex.load]) ex.load = 'total';
+    ex.sets.forEach(s => { if (typeof s.done !== 'boolean') s.done = parseInt(s.reps) > 0; });
+  });
+  d.cur = clamp(parseInt(d.cur) || 0, 0, Math.max(0, d.exercises.length - 1));
+  if (!TYPES.includes(d.type)) d.type = 'other';
+  if (!d.cardio) d.cardio = { min: '', km: '' };
   return d;
 }
-function newDraft() {
-  const last = sortedSessions()[0];
-  return { date: today(), type: 'push', goal: (last && GOALS[last.goal]) ? last.goal : 'spiermassa', note: '', hangs: [''], exercises: [] };
+function newDraft(type) {
+  const last = sortedSessions().find(s => s.type !== 'cardio');
+  return { date: today(), type: type || 'push', title: '', goal: (last && GOALS[last.goal]) ? last.goal : 'spiermassa', note: '', hangs: [''], exercises: [], cur: 0, cardio: { min: '', km: '' } };
+}
+function fillDraft(d, exercises) {
+  d.exercises = exercises.map(ex => ({ name: ex.name, load: ex.load, sets: blankSets(ex.name, ex.sets, ex.load) }));
+  d.cur = 0; editing = null;
 }
 function draftIsEmpty(d) {
-  return !d || (!d.exercises.length && !d.hangs.some(h => String(h).trim()) && !String(d.note || '').trim());
+  return !d || (!d.exercises.length && !d.hangs.some(h => String(h).trim()) && !String(d.note || '').trim() && !parseNum(d.cardio.min) && !parseNum(d.cardio.km));
 }
 function persistDraft() {
   clearTimeout(persistTimer);
@@ -1180,129 +1264,239 @@ function persistDraft() {
   if (draftIsEmpty(draft)) removeKey(K.draft); else writeJSON(K.draft, draft);
   syncLogChrome();
 }
+/* De app kan elk moment worden weggeveegd, bewaar dan meteen wat nog openstond */
+window.addEventListener('pagehide', () => persistDraft());
+document.addEventListener('visibilitychange', () => { if (document.hidden) persistDraft(); });
 function persistSoon() { clearTimeout(persistTimer); persistTimer = setTimeout(persistDraft, 250); }
+const doneSets = ex => ex.sets.filter(s => s.done).length;
+const exReady = ex => ex.sets.length > 0 && ex.sets.every(s => s.done);
+function canSave() {
+  return draft.exercises.some(doneSets) || draft.hangs.some(h => parseNum(h) > 0) || (isCardio(draft) && (parseNum(draft.cardio.min) > 0 || parseNum(draft.cardio.km) > 0));
+}
 function syncLogChrome() {
   if (!draft) return;
   $('#log-clear').hidden = draftIsEmpty(draft);
   $('#log-save-routine').hidden = !draft.exercises.length;
-  $('#log-title').textContent = draft.date && draft.date !== today() ? `Sessie ${shortDate(draft.date)}` : 'Nieuwe sessie';
+  $('#log-type-field').hidden = !draft.exercises.length;
+  $('#log-add-ex').hidden = isCardio(draft);
+  $('#log-foot').hidden = !canSave();
+  const when = draft.date && draft.date !== today() ? `, ${shortDate(draft.date)}` : '';
+  $('#log-title').textContent = draft.exercises.length ? `${draft.title || shortType[draft.type]}, oefening ${draft.cur + 1} van ${draft.exercises.length}${when}` : `Nieuwe training${when}`;
 }
+/* Nieuwe sets beginnen met de herhalingen en kilo's van de vorige keer */
 function blankSets(name, count, load) {
   let prev = lastPerformance(name);
   if (prev && prev.load !== load) prev = null;
   return Array.from({ length: count }, (_, j) => {
-    const p = prev && (prev.sets[j] || prev.sets[prev.sets.length - 1]);
-    return { reps: '', kg: p && p.kg ? String(p.kg).replace('.', ',') : '' };
+    const p = prev && (prev.sets[j] || prev.sets[prev.sets.length - 1]), kg = p && p.kg ? comma(p.kg) : '';
+    return { reps: p && p.reps ? String(p.reps) : '8', kg, pre: kg, done: false };
   });
 }
-function openLog(origin) {
-  draft = loadDraft() || newDraft();
+function openLog() {
+  draft = loadDraft();
+  editing = null; toolsOpen = false;
+  if (!draft) {
+    const doneToday = getSessions().some(s => s.date === today()), plan = plannedFor((new Date().getDay() + 6) % 7);
+    if (plan && !plan.rest && !doneToday) {
+      draft = newDraft(plan.type); draft.title = plan.title;
+      fillDraft(draft, plan.exercises);
+    } else draft = newDraft();
+  }
   renderLog();
-  openSheet('log', origin);
+  openSheet('log');
 }
 onClose.log = () => { persistDraft(); renderHome(); };
 
 function renderLog() {
-  $('#log-types').innerHTML = typeChips(draft.type);
   $('#log-goals').innerHTML = radioChips(GOALS, draft.goal);
   $('#log-date').value = draft.date;
   $('#log-note').value = draft.note || '';
-  renderLogRoutines();
-  renderExercises();
+  $('#log-more').open = draft.hangs.some(h => String(h).trim()) || !!draft.note;
+  renderMain();
   renderHangs();
+}
+function prevText(sets, load) {
+  const kgs = new Set(sets.map(s => s.kg || 0)), unit = load === 'arm' ? 'kg per arm' : 'kg';
+  if (kgs.size === 1) {
+    const kg = [...kgs][0], reps = sets.map(s => s.reps).join(', ');
+    return kg ? `${reps} × ${load === 'bw' ? '+' : ''}${num(kg)} ${unit}` : `${reps} herhalingen`;
+  }
+  return `${sets.map(s => `${s.reps}×${num(s.kg || 0)}`).join(', ')} ${unit}`;
+}
+function setLabel(s, load) {
+  const kg = parseNum(s.kg) || 0;
+  if (load === 'bw') return kg ? `${s.reps} × +${num(kg)}` : `${s.reps} keer`;
+  return `${s.reps} × ${num(kg)}`;
+}
+const sizeOf = v => (String(v).length > 5 ? 's' : String(v).length > 4 ? 'm' : '');
+function counter(f, value, label, sayLess, sayMore) {
+  const v = value === '' || value == null ? '0' : comma(value);
+  return `<div class="count"><input id="c-${f}" data-f="${f}" class="${sizeOf(v)}" type="text" inputmode="${f === 'reps' || f === 'min' ? 'numeric' : 'decimal'}" value="${esc(v)}" autocomplete="off">
+    <label for="c-${f}">${label}</label>
+    <div><button type="button" data-step="-1" data-for="${f}" aria-label="${sayLess}">${MINUS}</button><button type="button" data-step="1" data-for="${f}" aria-label="${sayMore}">${ICON.plus}</button></div></div>`;
+}
+function activeIndex(ex) { return editing != null ? editing : ex.sets.findIndex(s => !s.done); }
+
+function renderMain() {
+  const box = $('#log-main');
+  box.innerHTML = isCardio(draft) ? cardioHtml() : draft.exercises.length ? exerciseHtml() : chooseHtml();
+  $('#log-types').innerHTML = typeChips(draft.type);
   syncLogChrome();
 }
-function renderLogRoutines() {
-  const tpls = getTemplates();
-  $('#log-routines-field').hidden = !tpls.length;
-  $('#log-routines').innerHTML = tpls.map(t => `<button type="button" class="chip" data-id="${esc(t.id)}">${esc(t.name)}</button>`).join('');
+function chooseHtml() {
+  const last = lastOfType(draft.type), tpls = getTemplates();
+  return `<div class="now-head"><h1>Wat train je?</h1></div>
+    <div class="chips" data-group="type" role="radiogroup" aria-label="Soort training" style="margin-top:16px">${Object.keys(shortType).map(t => `<button type="button" class="chip big" role="radio" aria-checked="${t === draft.type}" data-act="type" data-v="${t}">${shortType[t]}</button>`).join('')}</div>
+    ${last ? `<button type="button" class="btn" data-act="repeat" style="width:calc(100% + 8px);margin:22px -4px 0">Zelfde als vorige keer</button><p class="sub" style="margin-top:6px">${esc(last.exercises.slice(0, 3).map(e => e.name).join(', '))}${last.exercises.length > 3 ? ` en ${last.exercises.length - 3} meer` : ''}</p>` : ''}
+    ${tpls.length ? `<h2 class="pick-group">Routines</h2>${tpls.map(t => `<button type="button" class="ex-row" data-act="routine" data-id="${esc(t.id)}"><span><strong>${esc(t.name)}</strong><small>${plural((t.exercises || []).length, 'oefening', 'oefeningen')}</small></span>${NEXT}</button>`).join('')}` : ''}`;
 }
-function renderExercises(newEx, newSet) {
-  $('#log-exercises').innerHTML = draft.exercises.map((ex, i) => {
-    const prev = lastPerformance(ex.name);
-    return `<article class="ex${i === newEx && newSet == null ? ' new' : ''}" data-i="${i}">
-      <header class="ex-head">
-        <button type="button" class="ex-name" data-act="rename" title="Andere oefening kiezen">${esc(ex.name)}</button>
-        <button type="button" class="icon-btn sm" data-act="remove-ex" aria-label="Verwijder ${esc(ex.name)}">${ICON.trash}</button>
-      </header>
-      <div class="seg load" role="radiogroup" aria-label="Gewicht bij ${esc(ex.name)}">${Object.entries(LOADS).map(([v, label]) =>
-        `<button type="button" role="radio" data-act="load" data-v="${v}" aria-checked="${ex.load === v}">${label}</button>`).join('')}</div>
-      ${prev ? `<p class="ex-prev num">Vorige keer, ${esc(relDay(prev.date))}: ${esc(setsText(prev.sets, prev.load))}</p>` : ''}
-      <div class="sets">${ex.sets.map((s, j) => `<div class="set${i === newEx && j === newSet ? ' new' : ''}" data-j="${j}">
-          <span class="set-n">${j + 1}</span>
-          <input class="input" id="ex${i}-s${j}-reps" type="text" inputmode="numeric" pattern="[0-9]*" data-f="reps" value="${esc(s.reps)}" placeholder="reps" autocomplete="off" aria-label="${esc(ex.name)}, set ${j + 1}, reps">
-          <span class="x" aria-hidden="true">×</span>
-          <input class="input" id="ex${i}-s${j}-kg" type="text" inputmode="decimal" data-f="kg" value="${esc(s.kg)}" placeholder="${KG_FIELD[ex.load].ph}" autocomplete="off" aria-label="${esc(ex.name)}, set ${j + 1}, ${KG_FIELD[ex.load].label}">
-          <button type="button" class="icon-btn sm" data-act="remove-set" aria-label="Verwijder set ${j + 1}">${ICON.x}</button>
-        </div>`).join('')}</div>
-      <button type="button" class="add-row" data-act="add-set">+ Set</button>
-    </article>`;
+function cardioHtml() {
+  const prev = sortedSessions().find(s => s.cardio);
+  return `<div class="now-head"><h1>Cardio</h1><p>${prev ? `Vorige keer ${esc(cardioText(prev.cardio))}` : 'Hardlopen, fietsen, roeien'}</p></div>
+    <section class="slab"><h2>Vandaag</h2><div class="two">${counter('min', draft.cardio.min, 'minuten', 'Minder minuten', 'Meer minuten')}${counter('km', draft.cardio.km, 'kilometer', 'Minder kilometers', 'Meer kilometers')}</div>
+    <button type="button" class="btn light block" data-act="save">Training opslaan</button></section>
+    <button type="button" class="text-btn muted" data-act="type" data-v="push">Toch iets anders trainen</button>`;
+}
+function exerciseHtml() {
+  const ex = draft.exercises[draft.cur], prev = lastPerformance(ex.name), j = activeIndex(ex), s = ex.sets[j];
+  const kgLabel = ex.load === 'arm' ? 'kilo per arm' : ex.load === 'bw' ? 'extra kilo' : 'kilo';
+  const chips = ex.sets.map((x, k) => (x.done ? `<button type="button" class="done-set num" data-act="edit" data-j="${k}" aria-pressed="${k === editing}" aria-label="Set ${k + 1}, ${esc(setLabel(x, ex.load))}, aanpassen">${CHECK}${esc(setLabel(x, ex.load))}</button>` : '')).join('');
+  const nxt = nextExercise();
+  const slab = s ? `<section class="slab" aria-label="Set ${j + 1}"><h2>${editing != null ? `Set ${j + 1} aanpassen` : `Set ${j + 1}`}</h2>
+      <div class="two">${counter('reps', s.reps, 'herhalingen', 'Minder herhalingen', 'Meer herhalingen')}${counter('kg', s.kg, kgLabel, 'Minder kilo', 'Meer kilo')}</div>
+      <button type="button" class="btn light block" data-act="done">${editing != null ? 'Bewaar set' : 'Set klaar'}</button></section>`
+    : `<section class="slab ready"><h2>${nxt < 0 ? 'Alles gedaan' : 'Oefening klaar'}</h2><p>${plural(ex.sets.length, 'set', 'sets')} ${esc(ex.name)}</p>
+      <button type="button" class="btn light block" data-act="${nxt < 0 ? 'save' : 'next'}">${nxt < 0 ? 'Training opslaan' : 'Volgende oefening'}</button>
+      <div class="small"><button type="button" class="text-btn" data-act="add-set">Nog een set</button></div></section>`;
+  const tools = toolsOpen ? `<div class="ex-tools">
+      <div class="seg" role="radiogroup" aria-label="Soort gewicht">${Object.entries(LOADS).map(([v, l]) => `<button type="button" role="radio" data-act="load" data-v="${v}" aria-checked="${ex.load === v}">${v === 'bw' ? 'Eigen gewicht' : l}</button>`).join('')}</div>
+      <div class="inline-actions"><button type="button" class="text-btn" data-act="rename">Andere oefening</button>${s ? `<button type="button" class="text-btn" data-act="remove-set">Verwijder set ${j + 1}</button>` : ''}<button type="button" class="text-btn" data-act="remove-ex">Verwijder oefening</button></div></div>` : '';
+  const rest = draft.exercises.map((e, i) => {
+    if (i === draft.cur) return '';
+    const n = doneSets(e), p = lastPerformance(e.name), full = exReady(e);
+    const small = n ? `${n} van ${plural(e.sets.length, 'set', 'sets')} gedaan` : p ? `Vorige keer ${prevText(p.sets, p.load)}` : plural(e.sets.length, 'set', 'sets');
+    return `<button type="button" class="ex-row${full ? ' full' : ''}" data-act="go" data-i="${i}"><span><strong>${esc(e.name)}</strong><small class="num">${esc(small)}</small></span>${full ? CHECK : NEXT}</button>`;
   }).join('');
+  return `<div class="now-head" style="display:flex;justify-content:space-between;gap:8px"><div style="min-width:0"><h1${ex.name.length > 14 ? ' class="long"' : ''}>${esc(ex.name)}</h1><p class="num">${prev ? `Vorige keer ${esc(prevText(prev.sets, prev.load))}` : 'Eerste keer, zoek een gewicht dat net lukt'}</p></div>
+      <button type="button" class="icon-btn" data-act="tools" aria-expanded="${toolsOpen}" aria-label="${esc(ex.name)} aanpassen" style="margin-right:-12px">${TUNE}</button></div>
+    ${tools}${chips ? `<div class="done-sets">${chips}</div>` : ''}${slab}${rest}`;
 }
+function nextExercise() {
+  const n = draft.exercises.length;
+  for (let k = 1; k < n; k++) { const i = (draft.cur + k) % n; if (!exReady(draft.exercises[i])) return i; }
+  return -1;
+}
+function toTop() { $('#sheet-log .sheet-body').scrollTo({ top: 0, behavior: 'smooth' }); }
+
 function renderHangs() {
   $('#log-hangs').innerHTML = draft.hangs.map((h, i) =>
     `<input class="input" id="hang-${i}" type="text" inputmode="numeric" pattern="[0-9]*" data-i="${i}" value="${esc(h)}" placeholder="sec" autocomplete="off" aria-label="Dead hang set ${i + 1}, seconden">`).join('') +
     `<button type="button" class="icon-btn" id="hang-add" aria-label="Dead hang set toevoegen">${ICON.plus}</button>`;
   const prev = sortedSessions().find(s => s.deadHangs && s.deadHangs.length);
-  $('#log-hang-prev').textContent = prev ? `Vorige keer, ${relDay(prev.date)}: ${prev.deadHangs.join(' · ')}\u00a0s` : '';
+  $('#log-hang-prev').textContent = prev ? `Vorige keer, ${relDay(prev.date)}: ${prev.deadHangs.join(', ')} s` : '';
   $('#log-hang-prev').hidden = !prev;
 }
 
-bindRadio($('#log-types'), v => { draft.type = v; persistDraft(); });
+bindRadio($('#log-types'), v => { draft.type = v; draft.title = ''; persistDraft(); });
 bindRadio($('#log-goals'), v => { draft.goal = v; persistDraft(); });
 $('#log-date').addEventListener('change', e => { draft.date = e.target.value; persistDraft(); });
 $('#log-note').addEventListener('input', e => { draft.note = e.target.value; persistSoon(); });
 
-$('#log-exercises').addEventListener('input', e => {
+/* Tellers: tik voor één stap, houd vast om door te tellen, of tik op het getal om te typen */
+const STEP = { reps: 1, min: 5, km: .5 };
+function fieldRef(f) {
+  if (f === 'min' || f === 'km') return draft.cardio;
+  const ex = draft.exercises[draft.cur];
+  return ex && ex.sets[activeIndex(ex)];
+}
+function writeField(f, v, inp) {
+  const ref = fieldRef(f);
+  if (!ref) return;
+  ref[f] = v; ref.touched = true;
+  inp.className = sizeOf(v);
+  persistSoon(); syncLogChrome();
+}
+function bump(btn) {
+  const f = btn.dataset.for, inp = $('#c-' + f), ex = draft.exercises[draft.cur];
+  const step = f === 'kg' ? (ex.load === 'arm' ? 1 : 2.5) : STEP[f];
+  const v = comma(+clamp((parseNum(inp.value) || 0) + step * +btn.dataset.step, 0, 999).toFixed(2));
+  inp.value = v; writeField(f, v, inp);
+}
+let holdTimer = null, held = false;
+const stopHold = () => { clearTimeout(holdTimer); holdTimer = null; };
+$('#log-main').addEventListener('pointerdown', e => {
+  const b = e.target.closest('[data-step]');
+  held = false; stopHold();
+  if (!b) return;
+  const run = () => { if (!document.contains(b)) return; held = true; bump(b); holdTimer = setTimeout(run, 110); };
+  holdTimer = setTimeout(run, 450);
+});
+['pointerup', 'pointercancel', 'pointerleave'].forEach(t => $('#log-main').addEventListener(t, stopHold));
+$('#log-main').addEventListener('contextmenu', e => { if (e.target.closest('[data-step]')) e.preventDefault(); });
+$('#log-main').addEventListener('input', e => {
   const inp = e.target.closest('input[data-f]');
   if (!inp) return;
-  const clean = inp.dataset.f === 'reps' ? inp.value.replace(/\D/g, '') : inp.value.replace(/[^\d.,]/g, '');
+  const f = inp.dataset.f, clean = f === 'reps' || f === 'min' ? inp.value.replace(/\D/g, '').slice(0, 3) : inp.value.replace(/[^\d.,]/g, '').replace('.', ',').slice(0, 6);
   if (clean !== inp.value) inp.value = clean;
-  draft.exercises[+inp.closest('.ex').dataset.i].sets[+inp.closest('.set').dataset.j][inp.dataset.f] = clean;
-  persistSoon();
+  writeField(f, clean, inp);
 });
-$('#log-exercises').addEventListener('click', e => {
+$('#log-main').addEventListener('focusin', e => { if (e.target.matches('input[data-f]')) e.target.select(); });
+$('#log-main').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('input[data-f]')) e.target.blur(); });
+
+$('#log-main').addEventListener('click', e => {
+  const step = e.target.closest('[data-step]');
+  if (step) { if (!held) bump(step); held = false; return; }
   const btn = e.target.closest('[data-act]');
   if (!btn) return;
-  const i = +btn.closest('.ex').dataset.i, ex = draft.exercises[i];
-  if (btn.dataset.act === 'load') {
+  const act = btn.dataset.act, ex = draft.exercises[draft.cur];
+  const redraw = focus => { persistDraft(); renderMain(); const el = focus && $(focus, $('#log-main')); if (el) el.focus({ preventScroll: true }); };
+  if (act === 'type') { draft.type = btn.dataset.v; draft.title = ''; redraw(`[data-act="type"][data-v="${btn.dataset.v}"]`); }
+  else if (act === 'repeat') { fillDraft(draft, asTodo(lastOfType(draft.type).exercises)); redraw('[data-act="done"]'); toTop(); }
+  else if (act === 'routine') {
+    const tpl = getTemplates().find(t => String(t.id) === btn.dataset.id);
+    if (!tpl) return;
+    draft.type = TYPES.includes(tpl.type) ? tpl.type : 'other'; draft.title = tpl.name;
+    fillDraft(draft, asTodo(tpl.exercises)); redraw('[data-act="done"]'); toTop();
+  } else if (act === 'done') {
+    const j = activeIndex(ex), s = ex.sets[j];
+    if (!(parseInt(s.reps) > 0)) { toast('Vul eerst je herhalingen in'); return; }
+    s.done = true; s.touched = false;
+    /* Koos je een ander gewicht dan vooraf ingevuld, dan volgen de sets die nog komen */
+    if (editing == null && s.kg !== s.pre) ex.sets.slice(j + 1).forEach(x => { if (!x.done && !x.touched) { x.kg = s.kg; x.pre = s.kg; } });
+    editing = null; redraw('[data-act="done"], [data-act="next"], [data-act="save"]');
+  } else if (act === 'edit') { const k = +btn.dataset.j; editing = editing === k ? null : k; redraw(`[data-act="edit"][data-j="${k}"]`); }
+  else if (act === 'add-set') { const l = ex.sets[ex.sets.length - 1]; ex.sets.push({ reps: l ? l.reps : '8', kg: l ? l.kg : '', pre: l ? l.kg : '', done: false }); redraw('[data-act="done"]'); }
+  else if (act === 'next' || act === 'go') { draft.cur = act === 'go' ? +btn.dataset.i : nextExercise(); editing = null; toolsOpen = false; redraw('[data-act="done"]'); toTop(); }
+  else if (act === 'save') saveLog();
+  else if (act === 'tools') { toolsOpen = !toolsOpen; redraw('[data-act="tools"]'); }
+  else if (act === 'load') {
     const next = btn.dataset.v;
     if (next === ex.load) return;
-    /* Van of naar lichaamsgewicht verandert de betekenis van kg, dus dan beginnen de kg-velden opnieuw */
-    if (next === 'bw' || ex.load === 'bw') {
-      const fresh = blankSets(ex.name, ex.sets.length, next);
-      ex.sets.forEach((s, j) => { s.kg = fresh[j].kg; });
-    }
-    ex.load = next;
-    persistDraft(); renderExercises();
-    const again = $(`#log-exercises .ex[data-i="${i}"] [data-act="load"][data-v="${next}"]`); if (again) again.focus();
-  } else if (btn.dataset.act === 'add-set') {
-    const lastSet = ex.sets[ex.sets.length - 1];
-    ex.sets.push({ reps: '', kg: lastSet ? lastSet.kg : '' });
-    persistDraft(); renderExercises(i, ex.sets.length - 1);
-    const inp = $(`#ex${i}-s${ex.sets.length - 1}-reps`); if (inp) inp.focus();
-  } else if (btn.dataset.act === 'remove-set') {
-    ex.sets.splice(+btn.closest('.set').dataset.j, 1);
-    if (!ex.sets.length) ex.sets.push({ reps: '', kg: '' });
-    persistDraft(); renderExercises();
-  } else if (btn.dataset.act === 'remove-ex') {
-    const removed = draft.exercises.splice(i, 1)[0];
-    persistDraft(); renderExercises();
-    toast(`${removed.name} verwijderd`, { label: UNDO, run() { if (!draft) return; draft.exercises.splice(Math.min(i, draft.exercises.length), 0, removed); persistDraft(); renderExercises(); } });
-  } else if (btn.dataset.act === 'rename') {
-    openPicker(draft.type, name => { ex.name = name; ex.load = defaultLoad(name); persistDraft(); renderExercises(); });
+    /* Van of naar lichaamsgewicht verandert de betekenis van kg, dus dan beginnen de kilo's opnieuw */
+    if (next === 'bw' || ex.load === 'bw') { const fresh = blankSets(ex.name, ex.sets.length, next); ex.sets.forEach((s, j) => { s.kg = s.pre = fresh[j].kg; }); }
+    ex.load = next; redraw(`[data-act="load"][data-v="${next}"]`);
+  } else if (act === 'rename') {
+    openPicker(draft.type, name => { ex.name = name; ex.load = defaultLoad(name); const fresh = blankSets(name, ex.sets.length, ex.load); ex.sets = ex.sets.map((s, j) => (s.done ? s : fresh[j])); redraw(); });
+  } else if (act === 'remove-set') {
+    const before = JSON.stringify(ex.sets); ex.sets.splice(activeIndex(ex), 1); editing = null;
+    if (!ex.sets.length) ex.sets = blankSets(ex.name, 1, ex.load);
+    redraw();
+    toast('Set verwijderd', { label: UNDO, run() { if (!draft) return; ex.sets = JSON.parse(before); redraw(); } });
+  } else if (act === 'remove-ex') {
+    const i = draft.cur, removed = draft.exercises.splice(i, 1)[0];
+    draft.cur = clamp(i, 0, Math.max(0, draft.exercises.length - 1)); editing = null; toolsOpen = false; redraw();
+    toast(`${removed.name} verwijderd`, { label: UNDO, run() { if (!draft) return; draft.exercises.splice(Math.min(i, draft.exercises.length), 0, removed); draft.cur = i; redraw(); } });
   }
 });
 $('#log-add-ex').addEventListener('click', () => {
   openPicker(draft.type, name => {
-    const load = defaultLoad(name);
-    draft.exercises.push({ name, load, sets: blankSets(name, 1, load) });
-    persistDraft();
-    const i = draft.exercises.length - 1;
-    renderExercises(i);
-    const card = $(`#log-exercises .ex[data-i="${i}"]`);
-    if (card) card.scrollIntoView({ block: 'center', behavior: 'smooth' });
-    if (finePointer.matches) { const inp = $(`#ex${i}-s0-reps`); if (inp) inp.focus({ preventScroll: true }); }
+    const load = defaultLoad(name), prev = lastPerformance(name);
+    draft.exercises.push({ name, load, sets: blankSets(name, prev ? clamp(prev.sets.length, 1, 10) : 3, load) });
+    /* Midden in een oefening: zet de nieuwe erachter. Anders meteen openen. */
+    const cur = draft.exercises[draft.cur];
+    if (draft.exercises.length === 1 || exReady(cur)) { draft.cur = draft.exercises.length - 1; editing = null; toolsOpen = false; toTop(); }
+    else toast(`${name} toegevoegd`);
+    persistDraft(); renderMain();
   });
 });
 $('#log-hangs').addEventListener('input', e => {
@@ -1311,7 +1505,7 @@ $('#log-hangs').addEventListener('input', e => {
   const clean = inp.value.replace(/\D/g, '');
   if (clean !== inp.value) inp.value = clean;
   draft.hangs[+inp.dataset.i] = clean;
-  persistSoon();
+  persistSoon(); syncLogChrome();
 });
 $('#log-hangs').addEventListener('click', e => {
   if (!e.target.closest('#hang-add')) return;
@@ -1319,47 +1513,40 @@ $('#log-hangs').addEventListener('click', e => {
   renderHangs();
   $(`#hang-${draft.hangs.length - 1}`).focus();
 });
-$('#log-routines').addEventListener('click', e => {
-  const chip = e.target.closest('[data-id]');
-  if (!chip) return;
-  const tpl = getTemplates().find(t => String(t.id) === chip.dataset.id);
-  if (!tpl) return;
-  const before = JSON.stringify(draft), hadWork = draft.exercises.length > 0;
-  draft.type = TYPES.includes(tpl.type) ? tpl.type : draft.type;
-  draft.exercises = (tpl.exercises || []).map(ex => {
-    const load = LOADS[ex.load] ? ex.load : defaultLoad(ex.name);
-    return { name: ex.name, load, sets: blankSets(ex.name, clamp(parseInt(ex.sets) || 3, 1, 10), load) };
-  });
-  persistDraft(); renderLog();
-  toast(`${tpl.name} geladen`, hadWork ? { label: UNDO, run() { draft = JSON.parse(before); persistDraft(); renderLog(); } } : null);
-});
 $('#log-clear').addEventListener('click', () => {
   const before = JSON.stringify(draft);
-  draft = newDraft(); removeKey(K.draft);
+  draft = null; removeKey(K.draft);
   closeSheet();
-  toast('Concept gewist', { label: UNDO, run() { writeJSON(K.draft, JSON.parse(before)); renderHome(); } });
+  toast('Training gewist', { label: UNDO, run() { writeJSON(K.draft, JSON.parse(before)); renderHome(); } });
 });
 $('#log-save-routine').addEventListener('click', () => {
   openRoutine({ id: null, name: '', type: draft.type, exercises: draft.exercises.map(ex => ({ name: ex.name, load: ex.load, sets: clamp(ex.sets.length, 1, 10) })) });
 });
-$('#log-save').addEventListener('click', () => {
+function saveLog(force) {
   clearTimeout(persistTimer);
-  const deadHangs = draft.hangs.map(parseNum).filter(v => v > 0);
-  const exercises = draft.exercises.map(ex => ({
-    name: ex.name,
-    load: LOADS[ex.load] ? ex.load : 'total',
-    sets: ex.sets.map(s => ({ reps: parseInt(s.reps), kg: parseNum(s.kg) })).filter(s => s.reps > 0).map(s => ({ reps: s.reps, kg: isNaN(s.kg) ? 0 : s.kg })),
-  })).filter(ex => ex.sets.length);
+  if (!draft) return;
   if (!draft.date) { toast('Kies een datum'); return; }
-  if (!exercises.length && !deadHangs.length) { toast('Vul minstens één set of dead hang in'); return; }
-  const session = { id: Date.now(), date: draft.date, type: draft.type, goal: draft.goal, note: (draft.note || '').trim(), deadHangs, exercises };
+  if (!canSave()) { toast('Rond eerst een set af'); return; }
+  const loose = draft.exercises.find(ex => ex.sets.some(s => !s.done && s.touched));
+  if (loose && force !== true) { toast(`${loose.name} heeft een open set`, { label: 'Toch opslaan', run() { saveLog(true); } }); return; }
+  const exercises = draft.exercises.map(ex => ({
+    name: ex.name, load: ex.load,
+    sets: ex.sets.filter(s => s.done && parseInt(s.reps) > 0).map(s => ({ reps: parseInt(s.reps), kg: parseNum(s.kg) || 0 })),
+  })).filter(ex => ex.sets.length);
+  const session = { id: Date.now(), date: draft.date, type: draft.type, goal: draft.goal, note: (draft.note || '').trim(), deadHangs: draft.hangs.map(parseNum).filter(v => v > 0), exercises };
+  if (isCardio(draft)) {
+    const min = parseNum(draft.cardio.min) || 0, km = parseNum(draft.cardio.km) || 0;
+    if (min || km) session.cardio = { min, km };
+  }
   if (!saveSessions([...getSessions(), session])) { toast('Opslaan mislukt, de browseropslag is niet beschikbaar'); return; }
   draft = null; removeKey(K.draft);
   closeSheet();
   if (current !== 'home') go('home', true);
+  window.scrollTo(0, 0);
   renderHome(session.date);
-  toast('Sessie opgeslagen');
-});
+  toast('Training opgeslagen');
+}
+$('#log-save').addEventListener('click', () => saveLog());
 
 /* ---------- Oefening kiezen ---------- */
 let pickerCb = null, pickerType = null;
@@ -1410,26 +1597,26 @@ const openRows = new Set();
 function renderHistory() {
   renderCalendar($('#history-cal'));
   const sessions = sortedSessions();
-  $('#history-count').textContent = sessions.length ? plural(sessions.length, 'sessie', 'sessies') : '';
-  if (!sessions.length) { $('#history-list').innerHTML = '<p class="empty">Nog geen sessies. Log je eerste via Vandaag.</p>'; return; }
+  $('#history-count').textContent = sessions.length ? plural(sessions.length, 'training', 'trainingen') : '';
+  if (!sessions.length) { $('#history-list').innerHTML = '<p class="empty">Nog geen trainingen. Start je eerste via Vandaag.</p>'; return; }
   let html = '', month = '';
   sessions.forEach(s => {
     const d = parseDate(s.date), m = s.date.slice(0, 7), ex = s.exercises || [], hangs = s.deadHangs || [];
     if (m !== month) { html += `${month ? '</ul>' : ''}<h2 class="month" id="m-${m}">${esc(dl(d, { month: 'long', year: 'numeric' }))}</h2><ul class="rows">`; month = m; }
     const nSets = ex.reduce((a, e) => a + (e.sets ? e.sets.length : 0), 0);
-    const meta = [ex.length ? plural(ex.length, 'oefening', 'oefeningen') : '', nSets ? plural(nSets, 'set', 'sets') : '', hangs.length ? `dead hang ${Math.max(...hangs)}\u00a0s` : ''].filter(Boolean).join(' · ');
+    const meta = [ex.length ? plural(ex.length, 'oefening', 'oefeningen') : '', nSets ? plural(nSets, 'set', 'sets') : '', s.cardio ? cardioText(s.cardio) : '', hangs.length ? `dead hang ${Math.max(...hangs)}\u00a0s` : ''].filter(Boolean).join(', ');
     const open = openRows.has(String(s.id));
     html += `<li class="row${open ? ' open' : ''}" data-id="${esc(s.id)}">
       <button type="button" class="row-main" aria-expanded="${open}">
-        <span class="row-date"><b class="num">${d.getDate()}</b><i>${esc(dl(d, { weekday: 'short' }))}</i></span>
+        <span class="row-date" style="--c:${typeColor(s.type)}"><b class="num">${d.getDate()}</b><i>${esc(dl(d, { weekday: 'short' }))}</i></span>
         <span class="row-text"><strong>${esc(typeLabel(s.type))}</strong><small>${esc(meta)}</small></span>
         ${ICON.chev}
       </button>
       <div class="row-more"${open ? '' : ' inert'}><div class="row-more-in"><div class="row-detail">
         ${ex.map(e => `<div class="ex-line"><span>${esc(e.name)}</span><span class="num">${esc(setsText(e.sets || [], loadOf(e)))}</span></div>`).join('')}
-        ${hangs.length ? `<div class="ex-line"><span>Dead hang</span><span class="num">${esc(hangs.join(' · '))}\u00a0s</span></div>` : ''}
+        ${hangs.length ? `<div class="ex-line"><span>Dead hang</span><span class="num">${esc(hangs.join(', '))}\u00a0s</span></div>` : ''}
         ${s.note ? `<p class="row-note">${esc(s.note)}</p>` : ''}
-        <button type="button" class="text-btn muted" data-act="delete">Verwijder sessie</button>
+        <button type="button" class="text-btn muted" data-act="delete">Verwijder training</button>
       </div></div></div>
     </li>`;
   });
@@ -1446,7 +1633,7 @@ $('#history-list').addEventListener('click', e => {
     saveSessions(all.filter(x => x !== s));
     openRows.delete(id);
     renderHistory();
-    toast('Sessie verwijderd', { label: UNDO, run() { saveSessions([...getSessions(), s]); render[current](); } });
+    toast('Training verwijderd', { label: UNDO, run() { saveSessions([...getSessions(), s]); render[current](); } });
   } else if (e.target.closest('.row-main')) {
     const open = row.classList.toggle('open');
     $('.row-main', row).setAttribute('aria-expanded', String(open));
@@ -1533,7 +1720,7 @@ function renderProgress() {
     const newMonth = i === 0 || w.start.getMonth() !== weeks[i - 1].start.getMonth();
     return `<div class="week${i === 11 ? ' now' : ''}${w.n ? '' : ' zero'}"><span class="week-val num">${w.n || ''}</span><span class="week-bar" style="height:${w.n ? Math.round(w.n / max * 74) : 2}px"></span><span class="week-lbl">${newMonth ? esc(dl(w.start, { month: 'short' })) : ''}</span></div>`;
   }).join('');
-  $('#weeks').setAttribute('aria-label', 'Sessies per week, oud naar nieuw: ' + weeks.map(w => w.n).join(', '));
+  $('#weeks').setAttribute('aria-label', 'Trainingen per week, oud naar nieuw: ' + weeks.map(w => w.n).join(', '));
 
   renderWeight();
   renderHang(sessions);
@@ -1620,7 +1807,7 @@ $('#weight-body').addEventListener('click', e => {
   if (btn.dataset.act === 'goal') {
     const goal = getWeightGoal();
     $('#goal-val').value = goal && goal.kg ? kg1(goal.kg) : '';
-    setChecked($('#goal-dir'), (goal && goal.dir) || 'lose');
+    setChecked($('#goal-dir'), (goal && goal.dir) || 'gain');
     openSheet('goal');
     $('#goal-val').focus();
   } else if (btn.dataset.act === 'toggle') {
@@ -1671,8 +1858,9 @@ function reportHtml(rep) {
   </div>`;
 }
 function sessionToText(s) {
-  let txt = `${s.date} — ${typeLabel(s.type)}`;
+  let txt = `${s.date}: ${typeLabel(s.type)}`;
   if (s.note) txt += ` (${s.note})`;
+  if (s.cardio) txt += `\nCardio: ${cardioText(s.cardio)}`;
   if (s.deadHangs && s.deadHangs.length) txt += `\nDead hangs: ${s.deadHangs.map((t, i) => `set ${i + 1}: ${t}s`).join(', ')}`;
   (s.exercises || []).forEach(ex => {
     const load = loadOf(ex);
@@ -1687,7 +1875,7 @@ async function runCoach() {
   if (!apiKey) { coachOut(notice('Nog geen API-sleutel', 'De coach werkt met je eigen Anthropic-sleutel. Die stel je één keer in.', ['settings', 'Open instellingen'])); return; }
   const [from, to] = coachPeriod === 'week' ? weekRange() : monthRange();
   const sessions = getSessions().filter(s => s.date >= from && s.date <= to).sort((a, b) => a.date.localeCompare(b.date));
-  if (!sessions.length) { coachOut(notice('Geen sessies in deze periode', 'Log eerst een sessie of kies een andere periode.')); return; }
+  if (!sessions.length) { coachOut(notice('Geen trainingen in deze periode', 'Log eerst een training of kies een andere periode.')); return; }
 
   const period = coachPeriod, goal = coachGoal;
   coachBusy = true; $('#coach-run').disabled = true;
@@ -1740,24 +1928,14 @@ $('#coach-out').addEventListener('click', e => { if (e.target.closest('[data-act
 /* ---------- Instellingen ---------- */
 function openSettings() {
   $('#name-input').value = getName();
-  setChecked($('#theme-seg'), readRaw(K.theme) || 'auto');
   $('#key-input').value = readRaw(K.apiKey);
   $('#key-input').type = 'password'; $('#key-toggle').setAttribute('aria-pressed', 'false');
   renderRoutineRows();
+  renderPlan();
   openSheet('settings');
 }
 onClose.settings = () => { render[current](); };
 $('#name-input').addEventListener('change', e => { writeRaw(K.name, e.target.value.trim()); toast('Naam opgeslagen'); });
-
-function applyTheme(theme, explicit) {
-  const root = document.documentElement;
-  if (theme === 'dark' || theme === 'light') root.dataset.theme = theme;
-  else if (explicit) delete root.dataset.theme;
-  const meta = $('meta[name="theme-color"]');
-  if (meta) meta.content = getComputedStyle(root).getPropertyValue('--bg').trim();
-}
-bindRadio($('#theme-seg'), v => { writeRaw(K.theme, v); applyTheme(v, true); });
-window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => applyTheme(readRaw(K.theme) || 'auto'));
 
 $('#key-toggle').addEventListener('click', e => {
   const inp = $('#key-input'), show = inp.type === 'password';
@@ -1778,12 +1956,16 @@ $('#key-clear').addEventListener('click', () => {
 });
 
 /* Back-up */
-const BACKUP_KEYS = { sessions: K.sessions, exercises: K.exercises, weights: K.weights, weightGoal: K.weightGoal, templates: K.templates };
-$('#data-export').addEventListener('click', () => {
-  const data = { sessions: getSessions(), exercises: getExercises(), weights: getWeights(), weightGoal: getWeightGoal(), templates: getTemplates(), exported: new Date().toISOString() };
+const BACKUP_KEYS = { sessions: K.sessions, exercises: K.exercises, weights: K.weights, weightGoal: K.weightGoal, templates: K.templates, plan: K.plan };
+$('#data-export').addEventListener('click', async () => {
+  const data = { sessions: getSessions(), exercises: getExercises(), weights: getWeights(), weightGoal: getWeightGoal(), templates: getTemplates(), plan: getPlan(), name: getName(), exported: new Date().toISOString() };
+  const file = new File([JSON.stringify(data, null, 2)], `fittracker_backup_${today()}.json`, { type: 'application/json' });
+  /* In de geïnstalleerde app op iPhone werkt een gewone download niet altijd, het deelmenu wel */
+  if (!finePointer.matches && navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file] }); return; } catch (err) { if (err.name === 'AbortError') return; }
+  }
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
-  a.download = `gymlog_backup_${today()}.json`;
+  a.href = URL.createObjectURL(file); a.download = file.name;
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 });
@@ -1802,10 +1984,12 @@ $('#import-input').addEventListener('change', e => {
       before[key] = readRaw(key);
       writeJSON(key, data[field]);
     });
-    renderRoutineRows();
-    toast(`${plural(data.sessions.length, 'sessie', 'sessies')} geïmporteerd`, { label: UNDO, run() {
+    before[K.moved] = readRaw(K.moved); writeRaw(K.moved, '1');
+    if (typeof data.name === 'string' && data.name) { before[K.name] = getName(); writeRaw(K.name, data.name); $('#name-input').value = data.name; }
+    renderRoutineRows(); renderPlan(); if (!openSheets.length) render[current]();
+    toast(`${plural(data.sessions.length, 'training', 'trainingen')} teruggezet`, { label: UNDO, run() {
       Object.entries(before).forEach(([key, raw]) => (raw ? writeRaw(key, raw) : removeKey(key)));
-      renderRoutineRows(); if (!openSheets.length) render[current]();
+      renderRoutineRows(); renderPlan(); if (!openSheets.length) render[current]();
     } });
   };
   reader.readAsText(file);
@@ -1813,11 +1997,21 @@ $('#import-input').addEventListener('change', e => {
 });
 
 /* ---------- Routines ---------- */
+function renderPlan() {
+  const plan = getPlan(), tpls = getTemplates();
+  const opt = (v, label, cur) => `<option value="${esc(v)}"${v === cur ? ' selected' : ''}>${esc(label)}</option>`;
+  $('#plan').innerHTML = DAYS_LONG.map((d, i) => {
+    const cur = String(plan[i] || '');
+    return `<div><label for="plan-${i}">${d}</label><select class="input" id="plan-${i}" data-day="${i}">${opt('', 'Geen plan', cur)}${opt('rest', 'Rust', cur)}
+      <optgroup label="Soort training">${TYPES.map(t => opt('type:' + t, typeLabel(t), cur)).join('')}</optgroup>${tpls.length ? `<optgroup label="Routines">${tpls.map(t => opt('routine:' + t.id, t.name, cur)).join('')}</optgroup>` : ''}</select></div>`;
+  }).join('');
+}
+$('#plan').addEventListener('change', e => { const plan = getPlan(); plan[e.target.dataset.day] = e.target.value; writeJSON(K.plan, plan); });
 function renderRoutineRows() {
   const tpls = getTemplates(), list = $('#routine-rows');
   list.hidden = !tpls.length;
   list.innerHTML = tpls.map(t => `<li data-id="${esc(t.id)}">
-    <div><strong>${esc(t.name)}</strong><small>${esc(typeLabel(t.type))} · ${plural((t.exercises || []).length, 'oefening', 'oefeningen')}</small></div>
+    <div><strong>${esc(t.name)}</strong><small>${esc(typeLabel(t.type))}, ${plural((t.exercises || []).length, 'oefening', 'oefeningen')}</small></div>
     <button type="button" class="icon-btn sm" data-act="edit" aria-label="Bewerk ${esc(t.name)}">${ICON.edit}</button>
     <button type="button" class="icon-btn sm" data-act="del" aria-label="Verwijder ${esc(t.name)}">${ICON.trash}</button>
   </li>`).join('');
@@ -1878,15 +2072,17 @@ $('#routine-save').addEventListener('click', () => {
   saveTemplates(all);
   closeSheet();
   renderRoutineRows();
-  if (draft && openSheets.includes($('#sheet-log'))) renderLogRoutines();
+  renderPlan();
+  if (draft && openSheets.includes($('#sheet-log'))) renderMain();
   toast('Routine opgeslagen');
 });
 
 /* ---------- Start ---------- */
 seedHistoricalData();
-applyTheme(readRaw(K.theme) || 'auto');
 go('home', true);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && !openSheets.length && current !== 'coach') render[current](); });
+if ('serviceWorker' in navigator && location.protocol === 'https:' || location.hostname === 'localhost') navigator.serviceWorker.register('sw.js').catch(() => {});
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 </script>
 </body>
 </html>
