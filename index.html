@@ -778,199 +778,6 @@ function lastPerformance(name) {
 }
 const defaultLoad = name => { const prev = lastPerformance(name); return prev ? prev.load : 'total'; };
 
-/* ---------- Historische data (eenmalig) ---------- */
-const SEED_KEY = 'gymlog_seeded_v2';
-const HISTORICAL_SESSIONS = [
-  {id:1000,date:'2026-01-19',type:'push',goal:'spiermassa',note:'',deadHangs:[30,40,35],exercises:[
-    {name:'Smith Incline Bench',sets:[{reps:8,kg:60},{reps:8,kg:60},{reps:8,kg:60}]},
-    {name:'UL Cable Flies',sets:[{reps:10,kg:12.5},{reps:8,kg:15},{reps:8,kg:15}]},
-    {name:'DB Chest Press',sets:[{reps:8,kg:26},{reps:8,kg:26},{reps:6,kg:26}]},
-    {name:'DB Lateral Raises',sets:[{reps:8,kg:8},{reps:8,kg:8},{reps:12,kg:8}]},
-    {name:'DB Supinated Curls',sets:[{reps:12,kg:10},{reps:10,kg:12},{reps:8,kg:12}]},
-    {name:'DB Shoulder Press',sets:[{reps:12,kg:18},{reps:12,kg:18}]},
-    {name:'Incline DB Bicep Curl',sets:[{reps:8,kg:12},{reps:8,kg:12},{reps:6,kg:12}]}
-  ]},
-  {id:1001,date:'2026-01-20',type:'pull',goal:'spiermassa',note:'',deadHangs:[35,45,45],exercises:[
-    {name:'Neutral Grip Lat Pulldown',sets:[{reps:10,kg:60},{reps:8,kg:65},{reps:6,kg:65}]},
-    {name:'SA Pulldown',sets:[{reps:6,kg:30},{reps:10,kg:25}]},
-    {name:'Wide Hammer Row',sets:[{reps:8,kg:40},{reps:8,kg:40},{reps:8,kg:40}]},
-    {name:'T-bar Row',sets:[{reps:8,kg:40},{reps:8,kg:40}]},
-    {name:'Cable Rear Delt Flies',sets:[{reps:15,kg:2.5},{reps:15,kg:2.5}]},
-    {name:'Cable Tricep Pushdown',sets:[{reps:12,kg:17.5},{reps:12,kg:20},{reps:12,kg:22.5}]},
-    {name:'Rope Tricep Pushdown',sets:[{reps:8,kg:20},{reps:12,kg:17.5}]}
-  ]},
-  {id:1002,date:'2026-01-21',type:'legs',goal:'spiermassa',note:'',deadHangs:[25,35,40],exercises:[
-    {name:'Pendulum Squat',sets:[{reps:8,kg:20},{reps:10,kg:20},{reps:9,kg:20}]},
-    {name:'RDL Barbell',sets:[{reps:12,kg:50},{reps:8,kg:60},{reps:8,kg:60}]},
-    {name:'Leg Extension',sets:[{reps:8,kg:37.5},{reps:10,kg:37.5},{reps:10,kg:37.5}]},
-    {name:'Seated Hamstring Curl',sets:[{reps:12,kg:22.5},{reps:10,kg:22.5},{reps:10,kg:22.5}]},
-    {name:'Abductor Machine',sets:[{reps:12,kg:25},{reps:12,kg:25},{reps:12,kg:25}]},
-    {name:'Adductor Machine',sets:[{reps:10,kg:20},{reps:10,kg:20},{reps:10,kg:20}]},
-    {name:'Standing Calf Raise',sets:[{reps:12,kg:35},{reps:11,kg:45},{reps:12,kg:45}]}
-  ]},
-  {id:1003,date:'2026-01-31',type:'chest',goal:'spiermassa',note:'',deadHangs:[40,40,35],exercises:[
-    {name:'Smith Incline Bench',sets:[{reps:12,kg:60},{reps:6,kg:70},{reps:6,kg:70}]},
-    {name:'Machine Chest Press',sets:[{reps:9,kg:60},{reps:9,kg:60},{reps:7,kg:60}]},
-    {name:'Cable Hammer Curls',sets:[{reps:12,kg:17.5},{reps:12,kg:20},{reps:10,kg:22.5}]},
-    {name:'DB Lateral Raises',sets:[{reps:9,kg:5},{reps:8,kg:5}]},
-    {name:'DB Shoulder Press',sets:[{reps:12,kg:12},{reps:15,kg:12}]},
-    {name:'Incline DB Bicep Curl',sets:[{reps:10,kg:12},{reps:10,kg:12},{reps:10,kg:12}]},
-    {name:'Cable Flies High to Low',sets:[{reps:8,kg:15},{reps:9,kg:15}]}
-  ]},
-  {id:1004,date:'2026-02-01',type:'back',goal:'spiermassa',note:'last van rechter pols',deadHangs:[25,30],exercises:[
-    {name:'Rope Tricep Pushdown',sets:[{reps:12,kg:17.5},{reps:10,kg:20},{reps:10,kg:20}]},
-    {name:'Neutral Grip Lat Pulldown',sets:[{reps:12,kg:55},{reps:9,kg:60},{reps:10,kg:60}]},
-    {name:'Cable Tricep Pushdown',sets:[{reps:12,kg:20},{reps:10,kg:22.5},{reps:10,kg:22.5}]},
-    {name:'Barbell Row',sets:[{reps:10,kg:50},{reps:10,kg:50},{reps:10,kg:50}]},
-    {name:'DB Lateral Raises',sets:[{reps:15,kg:8}]},
-    {name:'Machine Row',sets:[{reps:10,kg:40},{reps:6,kg:40}]}
-  ]},
-  {id:1005,date:'2026-02-08',type:'chest',goal:'spiermassa',note:'',deadHangs:[30,35],exercises:[
-    {name:'Smith Incline Bench',sets:[{reps:12,kg:60},{reps:6,kg:70},{reps:8,kg:65}]},
-    {name:'Preacher Curl',sets:[{reps:12,kg:7.5},{reps:6,kg:10},{reps:4,kg:10}]},
-    {name:'DB Lateral Raises',sets:[{reps:12,kg:8},{reps:12,kg:8},{reps:12,kg:8}]},
-    {name:'Incline DB Bicep Curl',sets:[{reps:8,kg:12},{reps:10,kg:12},{reps:8,kg:12}]},
-    {name:'Barbell Overhead Press',sets:[{reps:10,kg:25},{reps:15,kg:25}]},
-    {name:'Machine Chest Press',sets:[{reps:9,kg:60},{reps:7,kg:60},{reps:7,kg:60}]},
-    {name:'Cable Flies High to Low',sets:[{reps:12,kg:15},{reps:12,kg:15}]}
-  ]},
-  {id:1006,date:'2026-02-11',type:'back',goal:'spiermassa',note:'',deadHangs:[30,40,40],exercises:[
-    {name:'Neutral Grip Lat Pulldown',sets:[{reps:12,kg:55},{reps:12,kg:60},{reps:11,kg:65}]},
-    {name:'Rope Tricep Pushdown',sets:[{reps:12,kg:17.5},{reps:12,kg:20},{reps:9,kg:22.5}]},
-    {name:'T-bar Row',sets:[{reps:12,kg:40},{reps:9,kg:40}]},
-    {name:'Overhead Rope Tricep Push',sets:[{reps:14,kg:22.5},{reps:13,kg:25}]},
-    {name:'DB Lateral Raises',sets:[{reps:10,kg:5},{reps:10,kg:5},{reps:10,kg:5}]},
-    {name:'Machine Row',sets:[{reps:8,kg:40},{reps:8,kg:40},{reps:10,kg:40}]},
-    {name:'Cable Rear Delt Flies',sets:[{reps:15,kg:2.5},{reps:15,kg:2.5}]},
-    {name:'Barbell Row',sets:[{reps:8,kg:60},{reps:8,kg:50},{reps:10,kg:50}]}
-  ]},
-  {id:1007,date:'2026-02-13',type:'legs',goal:'spiermassa',note:'',deadHangs:[45,45,50],exercises:[
-    {name:'Leg Extension',sets:[{reps:12,kg:40},{reps:12,kg:47.5},{reps:10,kg:52.5}]},
-    {name:'Seated Hamstring Curl',sets:[{reps:12,kg:22.5},{reps:12,kg:27.5},{reps:12,kg:32.5}]},
-    {name:'Abductor Machine',sets:[{reps:12,kg:20},{reps:12,kg:30},{reps:12,kg:32.5}]},
-    {name:'Adductor Machine',sets:[{reps:12,kg:20},{reps:12,kg:25},{reps:12,kg:27.5}]},
-    {name:'Standing Calf Raise',sets:[{reps:12,kg:45},{reps:11,kg:55},{reps:12,kg:55}]},
-    {name:'RDL Barbell',sets:[{reps:8,kg:60},{reps:8,kg:60},{reps:8,kg:60}]},
-    {name:'Pendulum Squat',sets:[{reps:10,kg:30},{reps:5,kg:30}]}
-  ]},
-  {id:1008,date:'2026-02-14',type:'chest',goal:'spiermassa',note:'',deadHangs:[30,35],exercises:[
-    {name:'Smith Incline Bench',sets:[{reps:12,kg:60},{reps:4,kg:70},{reps:8,kg:67.5}]},
-    {name:'Barbell Overhead Press',sets:[{reps:12,kg:25},{reps:16,kg:25},{reps:15,kg:25}]},
-    {name:'Incline DB Bicep Curl',sets:[{reps:10,kg:12},{reps:8,kg:14},{reps:8,kg:14}]},
-    {name:'Machine Chest Press',sets:[{reps:12,kg:60},{reps:9,kg:62.5},{reps:8,kg:62.5}]},
-    {name:'Cable Bicep Curls',sets:[{reps:9,kg:17.5},{reps:7,kg:17.5},{reps:7,kg:17.5}]},
-    {name:'Cable Flies High to Low',sets:[{reps:10,kg:15},{reps:8,kg:15},{reps:6,kg:15}]}
-  ]},
-  {id:1009,date:'2026-02-15',type:'back',goal:'spiermassa',note:'',deadHangs:[30,30,35],exercises:[
-    {name:'Neutral Grip Lat Pulldown',sets:[{reps:12,kg:60},{reps:10,kg:70},{reps:7,kg:75}]},
-    {name:'Cable Tricep Pushdown',sets:[{reps:12,kg:20},{reps:12,kg:22.5}]},
-    {name:'SA Pulldown',sets:[{reps:12,kg:25},{reps:12,kg:25}]},
-    {name:'Overhead Rope Tricep Push',sets:[{reps:12,kg:17.5},{reps:10,kg:20},{reps:10,kg:20}]},
-    {name:'Cable Rear Delt Flies',sets:[{reps:15,kg:2.5},{reps:16,kg:2.5}]},
-    {name:'Barbell Row',sets:[{reps:10,kg:50},{reps:10,kg:50},{reps:10,kg:50}]},
-    {name:'DB Lateral Raises',sets:[{reps:10,kg:8},{reps:12,kg:8}]},
-    {name:'Low Row',sets:[{reps:12,kg:40},{reps:12,kg:40}]}
-  ]},
-  {id:1010,date:'2026-02-17',type:'shoulders',goal:'spiermassa',note:'',deadHangs:[40,40,45],exercises:[
-    {name:'DB Front Delt Press',sets:[{reps:12,kg:18},{reps:9,kg:22},{reps:8,kg:22}]},
-    {name:'Incline DB Bicep Curl',sets:[{reps:12,kg:12},{reps:7,kg:14},{reps:7,kg:14}]},
-    {name:'Overhead Rope Tricep Push',sets:[{reps:12,kg:22.5},{reps:10,kg:25},{reps:8,kg:25}]},
-    {name:'DB Lateral Raises',sets:[{reps:8,kg:5},{reps:10,kg:5},{reps:10,kg:5}]},
-    {name:'Cable Rear Delt Flies',sets:[{reps:15,kg:2.5},{reps:15,kg:2.5}]},
-    {name:'Cable Tricep Pushdown',sets:[{reps:7,kg:20},{reps:12,kg:17.5},{reps:8,kg:17.5}]},
-    {name:'Cable Hammer Curls',sets:[{reps:10,kg:25},{reps:10,kg:27.5},{reps:10,kg:27.5}]}
-  ]},
-  {id:1011,date:'2026-02-18',type:'chest',goal:'spiermassa',note:'',deadHangs:[30,35,40],exercises:[
-    {name:'Neutral Grip Lat Pulldown',sets:[{reps:10,kg:70},{reps:8,kg:70}]},
-    {name:'Cable Flies High to Low',sets:[{reps:8,kg:15},{reps:8,kg:15}]},
-    {name:'Barbell Row',sets:[{reps:10,kg:60},{reps:10,kg:60}]},
-    {name:'DB Chest Press',sets:[{reps:10,kg:22},{reps:10,kg:22}]},
-    {name:'Cable Lat Pullovers',sets:[{reps:12,kg:17.5},{reps:12,kg:17.5}]},
-    {name:'Machine Chest Press',sets:[{reps:12,kg:60},{reps:12,kg:65}]},
-    {name:'Low Row',sets:[{reps:12,kg:40},{reps:12,kg:40}]}
-  ]},
-  {id:1012,date:'2026-02-19',type:'legs',goal:'spiermassa',note:'',deadHangs:[],exercises:[
-    {name:'Standing Calf Raise',sets:[{reps:12,kg:45},{reps:12,kg:45},{reps:12,kg:55}]},
-    {name:'Seated Hamstring Curl',sets:[{reps:12,kg:50},{reps:12,kg:55},{reps:8,kg:55}]},
-    {name:'Seated Hamstring Curl',sets:[{reps:12,kg:25},{reps:12,kg:30},{reps:12,kg:30}]},
-    {name:'Hack Squat',sets:[{reps:10,kg:80},{reps:10,kg:80},{reps:10,kg:80}]}
-  ]},
-  {id:1013,date:'2026-02-22',type:'chest',goal:'spiermassa',note:'',deadHangs:[50,45,45],exercises:[
-    {name:'Cable Flies High to Low',sets:[{reps:12,kg:15},{reps:8,kg:17.5},{reps:7,kg:17.5}]},
-    {name:'Bayesian Curls',sets:[{reps:12,kg:10},{reps:5,kg:15},{reps:6,kg:15}]},
-    {name:'Preacher Curl',sets:[{reps:7,kg:30},{reps:7,kg:30}]},
-    {name:'Barbell Overhead Press',sets:[{reps:15,kg:30},{reps:10,kg:30}]},
-    {name:'Smith Incline Bench',sets:[{reps:8,kg:70},{reps:6,kg:70}]},
-    {name:'Machine Chest Press',sets:[{reps:8,kg:80},{reps:7,kg:80}]}
-  ]},
-  {id:1014,date:'2026-02-24',type:'back',goal:'spiermassa',note:'',deadHangs:[30,45,45],exercises:[
-    {name:'Neutral Grip Lat Pulldown',sets:[{reps:10,kg:60},{reps:8,kg:65}]},
-    {name:'Overhead Rope Tricep Push',sets:[{reps:12,kg:17.5},{reps:10,kg:20}]},
-    {name:'Machine Row',sets:[{reps:12,kg:40},{reps:8,kg:45}]},
-    {name:'Cable Tricep Pushdown',sets:[{reps:12,kg:22.5},{reps:10,kg:25}]},
-    {name:'Low Row',sets:[{reps:12,kg:40},{reps:8,kg:45}]},
-    {name:'DB Lateral Raises',sets:[{reps:10,kg:5},{reps:6,kg:7.5}]},
-    {name:'T-bar Row',sets:[{reps:9,kg:45},{reps:10,kg:45}]}
-  ]},
-  {id:1015,date:'2026-02-25',type:'legs',goal:'spiermassa',note:'',deadHangs:[40,30,40],exercises:[
-    {name:'RDL Barbell',sets:[{reps:10,kg:50},{reps:10,kg:50},{reps:12,kg:50}]},
-    {name:'Seated Hamstring Curl',sets:[{reps:12,kg:30},{reps:12,kg:30},{reps:12,kg:30}]},
-    {name:'Leg Extension',sets:[{reps:9,kg:50},{reps:9,kg:50},{reps:8,kg:50}]},
-    {name:'Standing Calf Raise',sets:[{reps:12,kg:45},{reps:12,kg:55},{reps:12,kg:55}]},
-    {name:'Pendulum Squat',sets:[{reps:8,kg:30},{reps:8,kg:30},{reps:6,kg:30}]}
-  ]},
-  {id:1016,date:'2026-03-02',type:'chest',goal:'spiermassa',note:'',deadHangs:[35,25],exercises:[
-    {name:'Pull-ups',sets:[{reps:9,kg:0},{reps:8,kg:0},{reps:6,kg:0},{reps:8,kg:0}]},
-    {name:'Cable Flies High to Low',sets:[{reps:12,kg:12.5},{reps:8,kg:15},{reps:8,kg:15}]},
-    {name:'T-bar Row',sets:[{reps:9,kg:40},{reps:9,kg:40}]},
-    {name:'Machine Chest Press',sets:[{reps:8,kg:40},{reps:8,kg:40},{reps:7,kg:40}]},
-    {name:'Low Row',sets:[{reps:12,kg:40},{reps:12,kg:40}]},
-    {name:'DB Chest Press',sets:[{reps:12,kg:24},{reps:12,kg:24},{reps:8,kg:26}]},
-    {name:'High Row',sets:[{reps:10,kg:40},{reps:10,kg:40}]}
-  ]},
-  {id:1017,date:'2026-03-09',type:'shoulders',goal:'spiermassa',note:'',deadHangs:[35,40,35],exercises:[
-    {name:'Incline DB Bicep Curl',sets:[{reps:8,kg:14},{reps:8,kg:14},{reps:6,kg:14}]},
-    {name:'DB Lateral Raises',sets:[{reps:12,kg:8},{reps:12,kg:8},{reps:13,kg:8}]},
-    {name:'Cable Front Raise',sets:[{reps:8,kg:7.5},{reps:10,kg:7.5},{reps:8,kg:7.5}]},
-    {name:'Overhead Rope Tricep Push',sets:[{reps:12,kg:17.5},{reps:7,kg:20},{reps:7,kg:20}]},
-    {name:'Cable Rear Delt Flies',sets:[{reps:15,kg:2.5},{reps:17,kg:2.5}]},
-    {name:'DB Concentration Curl',sets:[{reps:7,kg:14},{reps:7,kg:14},{reps:7,kg:14}]},
-    {name:'Rope Tricep Pushdown',sets:[{reps:6,kg:22.5},{reps:7,kg:20},{reps:7,kg:20}]}
-  ]},
-  {id:1018,date:'2026-03-11',type:'chest',goal:'spiermassa',note:'',deadHangs:[40,35,40],exercises:[
-    {name:'Smith Incline Bench',sets:[{reps:9,kg:70},{reps:8,kg:70},{reps:8,kg:70}]},
-    {name:'Cable Flies High to Low',sets:[{reps:7,kg:17.5},{reps:7,kg:17.5},{reps:7,kg:17.5}]},
-    {name:'DB Lateral Raises',sets:[{reps:8,kg:5},{reps:9,kg:5}]},
-    {name:'Machine Chest Press',sets:[{reps:8,kg:70},{reps:8,kg:70}]},
-    {name:'Overhead Rope Tricep Push',sets:[{reps:13,kg:20},{reps:12,kg:22.5}]}
-  ]}
-];
-
-const WEIGHT_SEED_KEY = 'gymlog_weight_seeded_v1';
-const HISTORICAL_WEIGHTS = [
-  { date: '2026-01-04', kg: 74.0 },
-  { date: '2026-03-15', kg: 74.5 }
-];
-
-function seedHistoricalData() {
-  try {
-    if (!localStorage.getItem(SEED_KEY)) {
-      const existing = getSessions();
-      const dates = new Set(existing.map(s => s.date));
-      const toAdd = HISTORICAL_SESSIONS.filter(s => !dates.has(s.date));
-      if (toAdd.length) saveSessions([...existing, ...toAdd]);
-      localStorage.setItem(SEED_KEY, '1');
-    }
-    if (!localStorage.getItem(WEIGHT_SEED_KEY)) {
-      const existing = getWeights();
-      const dates = new Set(existing.map(e => e.date));
-      const toAdd = HISTORICAL_WEIGHTS.filter(w => !dates.has(w.date));
-      if (toAdd.length) saveWeights([...existing, ...toAdd].sort((a, b) => a.date.localeCompare(b.date)));
-      localStorage.setItem(WEIGHT_SEED_KEY, '1');
-    }
-  } catch (e) { console.warn('Seed mislukt (localStorage mogelijk geblokkeerd):', e); }
-}
-
 /* ---------- Toast ---------- */
 let toastTimer;
 function hideToast() {
@@ -1156,8 +963,8 @@ function renderHome(popDate) {
     row.innerHTML = `<span>${num(b)} kg</span><i><u style="width:${pct.toFixed(0)}%"></u></i><em>${num(goal.kg)} kg</em>`;
   }
 
-  /* Alleen de meegeleverde sessies aanwezig: bied aan om de logs uit de oude app over te zetten */
-  $('#move-in').hidden = !!readRaw(K.moved) || sessions.some(s => s.id > 1e12);
+  /* Nog niets gelogd: bied aan om de logs uit de oude app over te zetten */
+  $('#move-in').hidden = !!readRaw(K.moved) || sessions.length > 0;
   renderCalendar($('#home-cal'));
 }
 render.home = () => renderHome();
@@ -2078,7 +1885,6 @@ $('#routine-save').addEventListener('click', () => {
 });
 
 /* ---------- Start ---------- */
-seedHistoricalData();
 go('home', true);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && !openSheets.length && current !== 'coach') render[current](); });
 if ('serviceWorker' in navigator && location.protocol === 'https:' || location.hostname === 'localhost') navigator.serviceWorker.register('sw.js').catch(() => {});
