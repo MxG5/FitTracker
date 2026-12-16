@@ -1,7 +1,7 @@
 /* Offline gebruik. Elke push naar de branch vaart zet Vercel automatisch online.
    De pagina komt van het netwerk als dat snel lukt, anders uit de cache.
    Lettertypes en iconen komen altijd uit de cache. Verhoog VERSION als die bestanden wijzigen. */
-const VERSION = 'fittracker-1';
+const VERSION = 'fittracker-2';
 const FILES = ['./', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png',
   'fonts/barlow-condensed-900-italic.woff2', 'fonts/barlow-400.woff2', 'fonts/barlow-500.woff2', 'fonts/barlow-600.woff2', 'fonts/barlow-700.woff2'];
 

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>FitTracker</title>
 <meta name="description" content="Log je trainingen, zie je week en je progressie.">
-<meta name="theme-color" content="#0B1437">
+<meta name="theme-color" content="#060C22">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="FitTracker">
@@ -23,7 +23,7 @@
 @font-face { font-family: "Barlow"; font-weight: 600; font-display: swap; src: url(fonts/barlow-600.woff2) format("woff2"); }
 @font-face { font-family: "Barlow"; font-weight: 700; font-display: swap; src: url(fonts/barlow-700.woff2) format("woff2"); }
 :root {
-  --bg: #0B1437; --block: #1B2857; --line: #2C3C78;
+  --bg: #060C22; --block: #121B3D; --line: #24316A;
   --ink: #F0F4FF; --ink-2: #C5CEEE; --ink-3: #A9B5DE;
   --mint: #7FEBB4; --lila: #A99BFF; --zee: #4FB9D6; --ijs: #DCE4FF; --grijs: #8FA0D8;
   --font: "Barlow", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -269,7 +269,7 @@ select.input { -webkit-appearance: none; appearance: none; }
 
 /* ===== Sheets ===== */
 .sheet { position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column; justify-content: flex-end; }
-.sheet-backdrop { position: absolute; inset: 0; background: rgba(4, 8, 26, .72); opacity: 0; transition: opacity .3s; }
+.sheet-backdrop { position: absolute; inset: 0; background: rgba(0, 0, 0, .7); opacity: 0; transition: opacity .3s; }
 .sheet.open .sheet-backdrop { opacity: 1; }
 .sheet-panel { position: relative; width: 100%; max-width: 560px; max-height: 94dvh; margin: 0 auto; background: var(--bg); display: flex; flex-direction: column; transform: translateY(102%); transition: transform .38s var(--ease); padding: 30px 0 env(safe-area-inset-bottom, 0px); outline: 0; clip-path: polygon(0 26px, 100% 0, 100% 100%, 0 100%); }
 .sheet-panel::before { content: ""; position: absolute; inset: 0 0 auto; height: 34px; background: var(--mint); clip-path: polygon(0 26px, 100% 0, 100% 7px, 0 33px); }
