@@ -130,6 +130,7 @@ select.input { -webkit-appearance: none; appearance: none; }
 .bar.pop .bar-fill { animation: bar-up .8s .35s var(--ease) both; }
 @keyframes bar-up { from { height: 40px; } }
 .bar-fill b { writing-mode: vertical-rl; transform: rotate(180deg); font: var(--display); font-size: 28px; white-space: nowrap; }
+.bar-fill b.two { font-size: 20px; line-height: .95; }
 .bar-fill .ic { margin: 12px 0 auto; width: 28px; height: 28px; stroke-width: 4; }
 .bar > span { font-size: 15px; font-weight: 500; color: var(--ink-3); line-height: 1.5; }
 .bar.today > span { font-weight: 700; color: var(--ink); }
@@ -681,12 +682,14 @@ function writeRaw(key, val) { try { localStorage.setItem(key, val); return true;
 function removeKey(key) { try { localStorage.removeItem(key); } catch {} }
 const asArray = v => (Array.isArray(v) ? v : []);
 
-const getSessions = () => asArray(readJSON(K.sessions, []));
+/* Arms is samengevoegd met shoulders. Oudere trainingen, routines en back-ups met 'arms' lezen we zo. */
+const mergeType = x => (x && x.type === 'arms' ? { ...x, type: 'shoulders' } : x);
+const getSessions = () => asArray(readJSON(K.sessions, [])).map(mergeType);
 const saveSessions = arr => writeJSON(K.sessions, arr);
 const getWeights = () => asArray(readJSON(K.weights, []));
 const saveWeights = arr => writeJSON(K.weights, arr);
 const getWeightGoal = () => readJSON(K.weightGoal, null);
-const getTemplates = () => asArray(readJSON(K.templates, []));
+const getTemplates = () => asArray(readJSON(K.templates, [])).map(mergeType);
 const saveTemplates = arr => writeJSON(K.templates, arr);
 const getName = () => readRaw(K.name);
 
@@ -715,8 +718,8 @@ function addExerciseToLibrary(name) {
   }
 }
 
-const TYPES = ['push', 'pull', 'legs', 'chest', 'chestback', 'back', 'shoulders', 'arms', 'full', 'cardio', 'other'];
-const typeLabels = { push: 'Push', pull: 'Pull + Triceps', legs: 'Leg day', shoulders: 'Shoulders + Arms', chest: 'Chest', chestback: 'Chest + Back', back: 'Back + Triceps', arms: 'Arms', full: 'Full Body', cardio: 'Cardio', other: 'Overig' };
+const TYPES = ['push', 'pull', 'legs', 'upper', 'shoulders', 'chest', 'back', 'chestback', 'full', 'cardio', 'other'];
+const typeLabels = { push: 'Push', pull: 'Pull + triceps', legs: 'Leg day', upper: 'Upper', shoulders: 'Shoulders & arms', chest: 'Chest + biceps', back: 'Back + triceps', chestback: 'Chest + back', full: 'Full body', cardio: 'Cardio', other: 'Overig' };
 const typeLabel = t => typeLabels[t] || t || 'Sessie';
 const GOALS = { spiermassa: 'Spiermassa', kracht: 'Kracht', conditie: 'Conditie', vetverlies: 'Vetverlies', revalidatie: 'Revalidatie' };
 const COACH_GOALS = { spiermassa: 'Spiermassa', kracht: 'Kracht', conditie: 'Conditie', vetverlies: 'Vetverlies', algemeen: 'Algemeen' };
@@ -867,10 +870,10 @@ const DAYS = ['ma', 'di', 'wo', 'do', 'vr', 'za', 'zo'];
 const DAYS_LONG = ['Maandag', 'Dinsdag', 'Woensdag', 'Donderdag', 'Vrijdag', 'Zaterdag', 'Zondag'];
 const COUNT = ['nul', 'één', 'twee', 'drie', 'vier', 'vijf', 'zes', 'zeven'];
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
-const shortType = { push: 'Push', pull: 'Pull', legs: 'Leg day', shoulders: 'Shoulders', chest: 'Chest', chestback: 'Chest + Back', back: 'Back', arms: 'Arms', full: 'Full body', cardio: 'Cardio', other: 'Overig' };
+const shortType = { ...typeLabels, pull: 'Pull' };
 /* Kleur per soort training, overal in de app dezelfde */
 const COLOR_GROUPS = [
-  ['lila', 'Push en armen', ['push', 'chest', 'chestback', 'shoulders', 'arms']],
+  ['lila', 'Push en upper', ['push', 'upper', 'chest', 'chestback', 'shoulders']],
   ['ijs', 'Pull en rug', ['pull', 'back']],
   ['mint', 'Benen en full body', ['legs', 'full']],
   ['zee', 'Cardio', ['cardio']],
@@ -884,7 +887,7 @@ const getPlan = () => { const p = readJSON(K.plan, {}); return p && typeof p ===
 const lastOfType = type => sortedSessions().find(s => s.type === type && s.exercises && s.exercises.length);
 const asTodo = exs => (exs || []).map(ex => ({ name: ex.name, load: LOADS[ex.load] ? ex.load : ex.sets && Array.isArray(ex.sets) ? loadOf(ex) : defaultLoad(ex.name), sets: Array.isArray(ex.sets) ? ex.sets.length : clamp(parseInt(ex.sets) || 3, 1, 10) }));
 function plannedFor(day) {
-  const v = String(getPlan()[day] || '');
+  const v = String(getPlan()[day] || '').replace('type:arms', 'type:shoulders');
   if (v === 'rest') return { rest: true };
   if (v.startsWith('routine:')) {
     const tpl = getTemplates().find(t => String(t.id) === v.slice(8));
@@ -924,7 +927,7 @@ function renderHome(popDate) {
     }
     if (isToday && !resting) { h = 1; type = type || (open && open.type) || (plan && plan.type) || null; }
     const label = type ? shortType[type] || typeLabel(type) : 'Vandaag';
-    const fill = h ? `${isToday && list.length ? CHECK : ''}<b>${esc(label)}</b>` : '';
+    const fill = h ? `${isToday && list.length ? CHECK : ''}<b${label.length > 11 ? ' class="two"' : ''}>${esc(label).replace(/ (\+|&amp;) /, label.length > 11 ? '<br>$1 ' : ' $1 ')}</b>` : '';
     return `<div class="bar${h ? ' on' : ''}${isToday ? ' today' : ''}${d === popDate ? ' pop' : ''}"${h ? ` style="--h:${h.toFixed(2)};--c:${type ? typeColor(type) : 'var(--mint)'}"` : ''}><div class="bar-fill">${fill}</div><span>${DAYS[i]}</span></div>`;
   }).join('');
   $('#week-bars').setAttribute('aria-label', said.length ? `Deze week getraind: ${said.join(', ')}` : 'Deze week nog niet getraind');
@@ -1050,6 +1053,7 @@ function loadDraft() {
     ex.sets.forEach(s => { if (typeof s.done !== 'boolean') s.done = parseInt(s.reps) > 0; });
   });
   d.cur = clamp(parseInt(d.cur) || 0, 0, Math.max(0, d.exercises.length - 1));
+  if (d.type === 'arms') d.type = 'shoulders';
   if (!TYPES.includes(d.type)) d.type = 'other';
   if (!d.cardio) d.cardio = { min: '', km: '' };
   return d;
@@ -1808,7 +1812,7 @@ function renderPlan() {
   const plan = getPlan(), tpls = getTemplates();
   const opt = (v, label, cur) => `<option value="${esc(v)}"${v === cur ? ' selected' : ''}>${esc(label)}</option>`;
   $('#plan').innerHTML = DAYS_LONG.map((d, i) => {
-    const cur = String(plan[i] || '');
+    const cur = String(plan[i] || '').replace('type:arms', 'type:shoulders');
     return `<div><label for="plan-${i}">${d}</label><select class="input" id="plan-${i}" data-day="${i}">${opt('', 'Geen plan', cur)}${opt('rest', 'Rust', cur)}
       <optgroup label="Soort training">${TYPES.map(t => opt('type:' + t, typeLabel(t), cur)).join('')}</optgroup>${tpls.length ? `<optgroup label="Routines">${tpls.map(t => opt('routine:' + t.id, t.name, cur)).join('')}</optgroup>` : ''}</select></div>`;
   }).join('');
